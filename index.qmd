@@ -1,23 +1,15 @@
 ---
 title: "Andrew Garcia Leopold"
-image: img/images.png
+image: img/homeImage.png
 toc: false
 about:
   template: trestles
-  image-shape: rounded
-  image-width: 15em
-  links:
-    - text: Email
-      icon: envelope
-      href: mailto:andrewleopold1@gmail.com
-    - text: GitHub
-      icon: github
-      href: https://github.com/AvocadoGG1
-    - text: Linkedin 
-      icon: linkedin
-      href: https://www.linkedin.com/in/andrew-garcia-leopold-765b21314/
+  image-shape: round
+  image-width: 17em
 ---
 
 # Hi, I'm Andrew.
 
-I am a first-year student at California State University Northridge for Computer Science.
+I am a first-year student at California State University Northridge, for BS in Computer Science.
+
+My interests are solving real-world problems using technology, particularly at the intersection of computer science and sustainability.

@@ -1,6 +1,13 @@
 ---
-title: "Project"
+title: Projects
+title-block-banner: "#454545"
 listing:
-  contents: projects
+  contents: cards              # folder you just created
+  type: grid                   # make it a card grid
+  fields: [image, title, categories, description]  # what appears on each card
+  grid-columns: 3              # 3 cards per row (default is 3)
+  image-height: tall            # keep all hexes the same size (optional)
+  grid-item-border: true       # show the thin blue border (default true)
+  sort-ui: false               # hide sort box (optional)
+  filter-ui: false             # hide search box (optional)
 ---
-

@@ -1,0 +1,7 @@
+---
+title: "test2"
+image: "img/images.png"                              # hex-logo
+description: |
+  R package for fast estimation of multinomial and mixed logit
+  models with preference-space and WTP-space utility parameterisations.
+---
