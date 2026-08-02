@@ -4,3 +4,10 @@
 .Ruserdata
 
 /.quarto/
+
+**/*.quarto_ipynb
+
+# Astro build artifacts
+astro-site/node_modules/
+astro-site/.astro/
+astro-dist/

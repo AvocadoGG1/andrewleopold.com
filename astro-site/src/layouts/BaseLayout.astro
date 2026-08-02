@@ -1,0 +1,67 @@
+---
+import "../styles/global.css";
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = "Andrew Garcia Leopold — Computer Science student",
+  description =
+    "Andrew Garcia Leopold is a CSUN Computer Science student building useful systems at the intersection of software and sustainability.",
+} = Astro.props;
+
+const currentPath = Astro.url.pathname;
+const navItems = [
+  { label: "Work", href: "/#selected-projects", match: "/" },
+  { label: "Writing", href: "/blog/", match: "/blog" },
+  { label: "CV", href: "/cv/", match: "/cv" },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/png" href="/images/AGLfavicon.png" />
+    <title>{title}</title>
+    <slot name="head" />
+  </head>
+  <body>
+    <div class="site-grain" aria-hidden="true"></div>
+    <header class="site-header">
+      <a class="wordmark" href="/" aria-label="Andrew Garcia Leopold home">
+        <span class="wordmark-mark">
+          <img class="wordmark-logo" src="/images/homeImage.png" alt="" />
+        </span>
+        <span class="wordmark-name">Andrew Garcia Leopold</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary navigation">
+        {navItems.map((item) => (
+          <a
+            href={item.href}
+            class:list={{ "is-active": currentPath === item.match || currentPath.startsWith(`${item.match}/`) }}
+          >
+            {item.label}
+          </a>
+        ))}
+      </nav>
+      <div class="header-socials">
+        <a href="mailto:andrewleopold1@gmail.com">Email</a>
+        <a href="https://github.com/AvocadoGG1" target="_blank" rel="noreferrer">GitHub ↗</a>
+      </div>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <p>Built with intention · CSUN · 2026</p>
+      <a href="#top">Back to top ↑</a>
+    </footer>
+  </body>
+</html>

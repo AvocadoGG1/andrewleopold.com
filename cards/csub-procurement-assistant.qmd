@@ -1,0 +1,12 @@
+---
+title: "CSUB Procurement Assistant"
+image: "../img/projects/procurement-assistant.png"
+description: |
+  A role-aware procurement assistant built around React, AWS Lambda, Amazon Bedrock, and Pydantic AI. It combines deterministic policy gates with source-filtered RAG, citation checks, workflow templates, and fail-closed behavior for unsupported or high-risk requests.
+categories: [Python, React, AWS, Bedrock, RAG]
+url: "https://github.com/jaydonkc/csub-procurement-assistant"
+---
+
+The system guides requesters, vendors, and procurement teams through purchasing workflows while keeping source access, citations, authorization boundaries, and escalation paths explicit.
+
+[View the repository on GitHub](https://github.com/jaydonkc/csub-procurement-assistant){target=_blank}

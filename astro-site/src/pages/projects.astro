@@ -1,0 +1,17 @@
+---
+const destination = "/#selected-projects";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="refresh" content={`0;url=${destination}`} />
+    <link rel="canonical" href={destination} />
+    <title>Projects — Andrew Garcia Leopold</title>
+  </head>
+  <body>
+    <p>Projects moved to the <a href={destination}>home page</a>.</p>
+    <script>window.location.replace("/#selected-projects");</script>
+  </body>
+</html>

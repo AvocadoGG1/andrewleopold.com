@@ -1,6 +1,11 @@
 project:
   type: website
   output-dir: docs
+  render:
+    - "*.qmd"
+    - "blog/**/*.qmd"
+    - "cards/*.qmd"
+    - "cv/*.qmd"
 
 website:
   favicon: img/AGLfavicon.png
@@ -11,7 +16,7 @@ website:
 
     left:
       - text: "Projects"
-        href: projects.qmd
+        href: index.qmd#selected-projects
       - text: "Blog"
         href: blog/index.qmd
       - text: "CV"

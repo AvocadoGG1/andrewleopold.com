@@ -1,0 +1,31 @@
+---
+import type { Project } from "../data/projects";
+
+interface Props {
+  project: Project;
+  index: number;
+}
+
+const { project, index } = Astro.props;
+---
+
+<article class:list={["project-card", `project-card--${project.accent}`]}>
+  <a class="project-card__link" href={project.href} target="_blank" rel="noreferrer">
+    <div class="project-card__media">
+      <img src={project.image} alt={`${project.title} project illustration`} loading="lazy" />
+      <span class="project-card__index">0{index + 1}</span>
+      <span class="project-card__arrow" aria-hidden="true">↗</span>
+    </div>
+    <div class="project-card__body">
+      <p class="project-card__eyebrow">{project.eyebrow}</p>
+      <h3>{project.title}</h3>
+      <p class="project-card__description">{project.description}</p>
+      <div class="project-card__footer">
+        <div class="tag-row" aria-label={`${project.title} technologies`}>
+          {project.stack.map((tag) => <span>{tag}</span>)}
+        </div>
+        <span class="project-card__cta">Repository</span>
+      </div>
+    </div>
+  </a>
+</article>

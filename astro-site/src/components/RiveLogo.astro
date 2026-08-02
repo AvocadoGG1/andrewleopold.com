@@ -1,0 +1,46 @@
+---
+import LogoMark from "./LogoMark.astro";
+---
+
+<div class="rive-stage" data-rive-shell>
+  <div class="rive-stage__glow" aria-hidden="true"></div>
+  <canvas
+    class="rive-stage__canvas"
+    data-rive-canvas
+    data-rive-src="/animations/agl-logo.riv"
+    aria-label="Animated AGL logo"
+  ></canvas>
+  <div class="rive-stage__fallback">
+    <LogoMark />
+  </div>
+</div>
+
+<script>
+  const shell = document.querySelector<HTMLElement>("[data-rive-shell]");
+  const canvas = shell?.querySelector<HTMLCanvasElement>("[data-rive-canvas]");
+  const source = canvas?.dataset.riveSrc;
+
+  if (shell && canvas && source) {
+    fetch(source, { method: "HEAD" })
+      .then((response) => {
+        if (!response.ok) throw new Error("No Rive asset found; using SVG fallback.");
+        return import("@rive-app/webgl2");
+      })
+      .then(({ Rive }) => {
+        const animation = new Rive({
+          src: source,
+          canvas,
+          autoplay: true,
+          stateMachines: "main",
+          onLoad: () => {
+            animation.resizeDrawingSurfaceToCanvas();
+            shell.classList.add("is-rive-ready");
+          },
+          onLoadError: () => shell.classList.add("is-rive-fallback"),
+        });
+
+        window.addEventListener("resize", () => animation.resizeDrawingSurfaceToCanvas());
+      })
+      .catch(() => shell.classList.add("is-rive-fallback"));
+  }
+</script>

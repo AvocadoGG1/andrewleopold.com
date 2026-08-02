@@ -1,0 +1,39 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+
+const posts = [
+  {
+    date: "August 2, 2026",
+    title: "The Last of Us Part II and the life of a trash bin",
+    description: "What a few quiet bins reveal about infrastructure, care, and the waste systems we only notice when they stop working.",
+    href: "/blog/2026/08/the-last-of-us-2-trash-bins/",
+  },
+  {
+    date: "January 27, 2025",
+    title: "Welcome to the blog",
+    description: "A small space for notes on making, learning, and the systems behind the work.",
+    href: "/blog/2025/01/welcome-to-the-blog/",
+  },
+];
+---
+
+<BaseLayout title="Writing — Andrew Garcia Leopold" description="Notes on software, AI, sustainability, and learning in public.">
+  <section class="subpage-hero page-shell">
+    <p class="eyebrow">Field notes / writing</p>
+    <h1>Thinking in <em>public.</em></h1>
+    <p>Short notes on tools, systems, and the questions I’m carrying into the next project.</p>
+  </section>
+  <section class="section page-shell writing-list">
+    {posts.map((post, index) => (
+      <a class="writing-entry" href={post.href}>
+        <span class="writing-entry__index">0{index + 1}</span>
+        <span class="writing-entry__date">{post.date}</span>
+        <span class="writing-entry__body">
+          <h2>{post.title}</h2>
+          <p>{post.description}</p>
+        </span>
+        <span class="writing-entry__arrow">↗</span>
+      </a>
+    ))}
+  </section>
+</BaseLayout>

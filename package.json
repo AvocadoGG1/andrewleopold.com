@@ -1,0 +1,10 @@
+{
+  "name": "andrew-garcia-leopold-portfolio",
+  "private": true,
+  "scripts": {
+    "dev": "npm --prefix astro-site run dev",
+    "build": "npm --prefix astro-site run build",
+    "preview": "npm --prefix astro-site run preview",
+    "check": "npm --prefix astro-site run check"
+  }
+}
