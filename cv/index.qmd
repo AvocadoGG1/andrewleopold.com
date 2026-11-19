@@ -6,7 +6,7 @@ title-block-banner: "#454545"
 published-title: CV last updated
 engine: knitr
 cv:
-  pdf: "2025-05-13_andrew-garcia-cv.pdf"
+  pdf: "ResumeMidNov2026.pdf"
 ---
 
 ```{css, echo=FALSE}
