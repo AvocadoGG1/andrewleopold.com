@@ -1,0 +1,78 @@
+---
+import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+const imageFiles = import.meta.glob<ImageMetadata>("../assets/photos/*.{avif,jpg,jpeg,png,webp}", {
+  eager: true,
+  import: "default",
+});
+const photos = Object.entries(imageFiles).toSorted(([left], [right]) => left.localeCompare(right));
+---
+
+<BaseLayout title="Photos — Andrew Garcia Leopold" description="A photo gallery by Andrew Garcia Leopold.">
+  <section class="photos page-shell" id="top">
+    <header class="photos__heading">
+      <h1>Photos<span aria-hidden="true">.</span></h1>
+    </header>
+    {photos.length ? (
+      <ul class="photos__grid">
+        {photos.map(([path, image]) => {
+          const description = path.slice(path.lastIndexOf("/") + 1, path.lastIndexOf(".")).replaceAll(/[-_]+/g, " ");
+          return (
+            <li>
+              <a href={image.src}>
+                <Image src={image} alt={description} width={Math.min(image.width, 900)} />
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    ) : (
+      <p class="photos__empty">No photos yet.</p>
+    )}
+  </section>
+</BaseLayout>
+
+<style>
+  .photos {
+    min-height: 66vh;
+    padding-block: clamp(3rem, 9vw, 7rem);
+  }
+
+  .photos__heading {
+    border-bottom: 1px solid var(--ink);
+    padding-bottom: clamp(1.25rem, 3vw, 2.25rem);
+  }
+
+  h1 {
+    margin: 0;
+  }
+
+  h1 span {
+    color: var(--ink-soft);
+    font-style: italic;
+  }
+
+  .photos__empty {
+    margin: 0;
+    padding-block: 2rem;
+    color: var(--ink-soft);
+    font-size: 0.88rem;
+  }
+
+  .photos__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+    gap: clamp(1rem, 3vw, 2rem);
+    margin: 0;
+    padding: 2rem 0 0;
+    list-style: none;
+  }
+
+  .photos__grid img {
+    width: 100%;
+    max-width: 900px;
+    height: auto;
+  }
+</style>

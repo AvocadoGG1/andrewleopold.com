@@ -14,9 +14,10 @@ const {
 
 const currentPath = Astro.url.pathname;
 const navItems = [
-  { label: "Work", href: "/#selected-projects", match: "/" },
-  { label: "Writing", href: "/blog/", match: "/blog" },
-  { label: "CV", href: "/cv/", match: "/cv" },
+  { label: "Home", href: "/" },
+  { label: "Photos", href: "/photos/" },
+  { label: "Writing", href: "/blog/" },
+  { label: "CV", href: "/cv/" },
 ];
 ---
 
@@ -40,14 +41,16 @@ const navItems = [
         <span class="wordmark-name">Andrew Garcia Leopold</span>
       </a>
       <nav class="site-nav" aria-label="Primary navigation">
-        {navItems.map((item) => (
-          <a
-            href={item.href}
-            class:list={{ "is-active": currentPath === item.match || currentPath.startsWith(`${item.match}/`) }}
-          >
-            {item.label}
-          </a>
-        ))}
+        {navItems.map(({ label, href }) => {
+          const isCurrent = currentPath === href || currentPath === href.slice(0, -1);
+          const isActive = isCurrent || (href !== "/" && currentPath.startsWith(href));
+
+          return (
+            <a href={href} class:list={{ "is-active": isActive }} aria-current={isCurrent ? "page" : undefined}>
+              {label}
+            </a>
+          );
+        })}
       </nav>
       <div class="header-socials">
         <a href="mailto:andrewleopold1@gmail.com">Email</a>
