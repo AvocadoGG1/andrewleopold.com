@@ -1,5 +1,6 @@
 ---
 import type { Project } from "../data/projects";
+import ProjectHero from "./ProjectHero.astro";
 
 interface Props {
   project: Project;
@@ -12,7 +13,7 @@ const { project, index } = Astro.props;
 <article class:list={["project-card", `project-card--${project.accent}`]}>
   <a class="project-card__link" href={project.href} target="_blank" rel="noreferrer">
     <div class="project-card__media">
-      <img src={project.image} alt={`${project.title} project illustration`} loading="lazy" />
+      <ProjectHero slug={project.slug} title={project.title} />
       <span class="project-card__index">0{index + 1}</span>
       <span class="project-card__arrow" aria-hidden="true">↗</span>
     </div>
