@@ -162,10 +162,13 @@ img {
   display: grid;
   grid-template-columns: minmax(0, 1.05fr) minmax(360px, 0.95fr);
   align-items: center;
-  min-height: auto;
-  gap: clamp(3rem, 8vw, 9rem);
-  padding-top: clamp(4.5rem, 8vw, 7rem);
-  padding-bottom: clamp(3.5rem, 5vw, 5rem);
+  gap: clamp(2rem, 5vw, 5rem);
+  padding-block: clamp(2.25rem, 4vw, 3.5rem) clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.hero__visual {
+  width: min(100%, 460px);
+  justify-self: center;
 }
 
 .eyebrow {
@@ -208,6 +211,7 @@ h2 em {
 
 .hero__lede {
   max-width: 570px;
+  margin-bottom: 0;
   color: var(--ink-soft);
   font-size: clamp(0.84rem, 1.5vw, 1rem);
   line-height: 1.8;
@@ -217,8 +221,12 @@ h2 em {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 1.5rem;
-  margin-top: 2.5rem;
+  gap: 1rem 1.5rem;
+  margin-top: 1.75rem;
+}
+
+.hero h1 {
+  margin-bottom: 1.4rem;
 }
 
 .button {
@@ -400,12 +408,16 @@ h2 em {
   padding-bottom: clamp(5rem, 10vw, 9rem);
 }
 
+.projects-section {
+  padding-block: clamp(1.5rem, 3vw, 2.75rem) clamp(2.5rem, 5vw, 4rem);
+}
+
 .section-heading {
   display: flex;
   align-items: end;
   justify-content: space-between;
   gap: 2rem;
-  margin-bottom: 3rem;
+  margin-bottom: clamp(1.5rem, 2.5vw, 2.25rem);
 }
 
 h2 {
@@ -792,13 +804,11 @@ h2 {
 
   .hero {
     grid-template-columns: 1fr;
-    min-height: auto;
-    gap: 4rem;
+    gap: clamp(1.75rem, 5vw, 3rem);
   }
 
   .hero__visual {
-    width: min(620px, 90%);
-    margin: 0 auto;
+    width: min(90%, 380px);
   }
 
   .section-heading {
@@ -806,7 +816,7 @@ h2 {
   }
 
   .section-heading__aside {
-    margin-top: 1.5rem;
+    margin-top: 1rem;
   }
 }
 

@@ -319,4 +319,154 @@ const pts = (list: [number, number][]) => list.map(([x, y]) => `${x},${y}`).join
       <text x="469" y="320" font-size="9" fill={ink}>LightGBM · 14w</text>
     </g>
   )}
+
+  {slug === "better-food-pantry" && (
+    <g font-family={mono}>
+      {/* Wi-Fi scale with a donated can */}
+      <g fill="none" stroke={ink} stroke-width="2.5" stroke-linecap="round">
+        <path d="M262 112 a14 14 0 0 1 20 0" />
+        <path d="M253 102 a27 27 0 0 1 38 0" />
+        <path d="M244 92 a40 40 0 0 1 56 0" />
+      </g>
+      <circle cx="272" cy="122" r="3.5" fill={ink} />
+
+      <ellipse cx="170" cy="138" rx="42" ry="10" fill={paper} stroke={ink} stroke-width="2.5" />
+      <path d="M128 138 V236 a42 10 0 0 0 84 0 V138" fill={paper} stroke={ink} stroke-width="2.5" />
+      <path d="M128 162 a42 10 0 0 0 84 0 V206 a42 10 0 0 1 -84 0 Z" fill={lime} stroke={ink} stroke-width="2" />
+      <text x="170" y="192" text-anchor="middle" font-size="14" font-weight="500" fill={ink} letter-spacing="2">BEANS</text>
+
+      <rect x="80" y="254" width="200" height="22" fill={ink} transform="translate(6 6)" />
+      <rect x="80" y="246" width="200" height="22" fill={bright} stroke={ink} stroke-width="2.5" />
+      <path d="M96 268 H264 L274 334 H86 Z" fill={bright} stroke={ink} stroke-width="2.5" stroke-linejoin="round" />
+      <rect x="110" y="284" width="96" height="34" fill={ink} />
+      <text x="158" y="307" text-anchor="middle" font-size="16" fill={lime}>412 g</text>
+      <rect x="218" y="288" width="40" height="26" fill={sky} stroke={ink} stroke-width="1.8" />
+      <text x="238" y="305" text-anchor="middle" font-size="8" fill={ink}>ESP32</text>
+
+      {/* Cart with food-group check */}
+      <rect x="352" y="82" width="256" height="262" fill={ink} />
+      <rect x="344" y="74" width="256" height="262" fill={bright} stroke={ink} stroke-width="2.5" />
+      <rect x="344" y="74" width="256" height="32" fill={ink} />
+      <text x="358" y="95" font-size="11" fill={lime} letter-spacing="1">get food · cart</text>
+      <g font-size="11" fill={ink}>
+        <text x="358" y="128">Brown rice</text>
+        <text x="584" y="128" text-anchor="end">×2</text>
+        <text x="358" y="148">Black beans</text>
+        <text x="584" y="148" text-anchor="end">×1</text>
+        <text x="358" y="168">Milk</text>
+        <text x="584" y="168" text-anchor="end">×1</text>
+      </g>
+      <line x1="358" y1="180" x2="586" y2="180" stroke={ink} stroke-width="1" opacity="0.25" />
+      <text x="358" y="200" font-size="9" fill={inkSoft} letter-spacing="1.2">FOOD GROUPS</text>
+      <g font-size="9" text-anchor="middle">
+        {["grain", "prot", "veg", "fruit", "dairy"].map((group, i) => {
+          const missing = group === "fruit";
+          const x = 358 + i * 46;
+          return (
+            <g>
+              <rect
+                x={x}
+                y="210"
+                width="40"
+                height="40"
+                fill={missing ? bright : lime}
+                stroke={missing ? coral : ink}
+                stroke-width={missing ? 2 : 1.5}
+                stroke-dasharray={missing ? "4 3" : undefined}
+              />
+              {missing ? (
+                <text x={x + 20} y="230" font-size="13" fill={coral}>?</text>
+              ) : (
+                <path d={`M${x + 13} ${226} l5 5 l9 -10`} stroke={ink} stroke-width="2" fill="none" />
+              )}
+              <text x={x + 20} y="245" fill={ink}>{group}</text>
+            </g>
+          );
+        })}
+      </g>
+      <rect x="358" y="266" width="228" height="26" fill={coral} stroke={ink} stroke-width="1.8" />
+      <text x="370" y="283" font-size="10" fill={ink}>Recommend food: apples →</text>
+      <rect x="358" y="298" width="228" height="26" fill={ink} />
+      <text x="472" y="315" text-anchor="middle" font-size="10" fill={lime} letter-spacing="1">CONFIRM PICKUP</text>
+    </g>
+  )}
+
+  {slug === "parkii" && (
+    <g font-family={mono}>
+      {/* Street camera view */}
+      <rect x="72" y="78" width="336" height="268" fill={ink} />
+      <rect x="64" y="70" width="336" height="268" fill="#24392f" stroke={ink} stroke-width="2.5" />
+      <g fill="#1a2b24">
+        <rect x="64" y="96" width="70" height="88" />
+        <rect x="140" y="82" width="96" height="102" />
+        <rect x="242" y="104" width="60" height="80" />
+        <rect x="308" y="90" width="92" height="94" />
+      </g>
+      <g fill={lime} opacity="0.35">
+        <rect x="78" y="110" width="10" height="12" /><rect x="100" y="110" width="10" height="12" />
+        <rect x="156" y="98" width="10" height="12" /><rect x="180" y="98" width="10" height="12" /><rect x="204" y="98" width="10" height="12" />
+        <rect x="156" y="126" width="10" height="12" /><rect x="204" y="126" width="10" height="12" />
+        <rect x="256" y="120" width="10" height="12" /><rect x="280" y="120" width="10" height="12" />
+        <rect x="324" y="106" width="10" height="12" /><rect x="350" y="106" width="10" height="12" /><rect x="376" y="134" width="10" height="12" />
+      </g>
+      <rect x="64" y="184" width="336" height="18" fill="#6b7f75" />
+      <rect x="64" y="202" width="336" height="136" fill="#3a4a43" />
+      <line x1="66" y1="296" x2="398" y2="296" stroke={paper} stroke-width="2" stroke-dasharray="14 12" opacity="0.6" />
+      <g stroke={paper} stroke-width="1.5" opacity="0.7">
+        <line x1="84" y1="204" x2="84" y2="264" />
+        <line x1="163" y1="204" x2="163" y2="264" />
+        <line x1="242" y1="204" x2="242" y2="264" />
+        <line x1="321" y1="204" x2="321" y2="264" />
+        <line x1="398" y1="204" x2="398" y2="264" />
+      </g>
+
+      {/* Open stall */}
+      <rect x="242" y="204" width="79" height="60" fill={lime} opacity="0.85" />
+      <text x="281.5" y="239" text-anchor="middle" font-size="12" font-weight="500" fill={ink} letter-spacing="1.5">OPEN</text>
+
+      {/* Parked cars with detection boxes */}
+      {[
+        { x: 92, color: coral, score: ".81" },
+        { x: 171, color: violet, score: ".77" },
+        { x: 329, color: sky, score: ".84" },
+      ].map((car) => (
+        <g>
+          <path
+            d={`M${car.x} 252 L${car.x + 8} 244 L${car.x + 18} 230 L${car.x + 44} 230 L${car.x + 54} 244 L${car.x + 62} 247 L${car.x + 62} 256 L${car.x} 256 Z`}
+            fill={car.color}
+            stroke={ink}
+            stroke-width="2"
+            stroke-linejoin="round"
+          />
+          <path d={`M${car.x + 21} 233 h20 l7 10 h-32 Z`} fill={paper} opacity="0.7" />
+          <circle cx={car.x + 15} cy="256" r="6" fill={ink} stroke={paper} stroke-width="1.5" />
+          <circle cx={car.x + 48} cy="256" r="6" fill={ink} stroke={paper} stroke-width="1.5" />
+          <rect x={car.x - 4} y="224" width="70" height="40" fill="none" stroke={lime} stroke-width="1.5" stroke-dasharray="4 3" />
+          <rect x={car.x - 4} y="212" width="44" height="12" fill={lime} />
+          <text x={car.x} y="221" font-size="8" fill={ink}>car {car.score}</text>
+        </g>
+      ))}
+
+      <rect x="64" y="70" width="336" height="22" fill={ink} opacity="0.8" />
+      <circle cx="78" cy="81" r="4.5" fill={coral} />
+      <text x="90" y="85" font-size="10" fill={paper} letter-spacing="1">CASTRO CAM 1 · LIVE</text>
+
+      {/* Voice agent panel */}
+      <rect x="438" y="84" width="172" height="246" fill={ink} />
+      <rect x="430" y="76" width="172" height="246" fill={bright} stroke={ink} stroke-width="2.5" />
+      <text x="444" y="98" font-size="9" fill={inkSoft} letter-spacing="1.2">PARKII VOICE</text>
+      <rect x="456" y="110" width="132" height="44" fill={ink} />
+      <text x="466" y="128" font-size="10" fill={paper}>Find parking near</text>
+      <text x="466" y="144" font-size="10" fill={paper}>the Castro Theatre</text>
+      <rect x="444" y="168" width="144" height="70" fill={paper} stroke={ink} stroke-width="1.8" />
+      <text x="454" y="188" font-size="10" fill={ink}>Open spot on</text>
+      <text x="454" y="204" font-size="10" fill={ink}>Castro St · 40 m</text>
+      <text x="454" y="226" font-size="8.5" fill={inkSoft}>seen 12 s ago</text>
+      <rect x="444" y="250" width="86" height="24" fill={lime} stroke={ink} stroke-width="1.8" />
+      <text x="453" y="266" font-size="10" fill={ink}>HELD 2:58</text>
+      <circle cx="566" cy="290" r="18" fill={coral} stroke={ink} stroke-width="2.2" />
+      <rect x="561" y="279" width="10" height="16" rx="5" fill={bright} stroke={ink} stroke-width="1.6" />
+      <path d="M556 290 a10 10 0 0 0 20 0 M566 300 v4" fill="none" stroke={ink} stroke-width="1.6" stroke-linecap="round" />
+    </g>
+  )}
 </svg>

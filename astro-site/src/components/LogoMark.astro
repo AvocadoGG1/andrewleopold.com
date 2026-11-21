@@ -56,14 +56,7 @@ const at = (r: number, angle: number) => {
             </g>
           )}
           {icon.id === "recycle" && (
-            <g fill="none" stroke="#2f7d4a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-              {[0, 120, 240].map((r) => (
-                <g transform={`rotate(${r})`}>
-                  <path d="M-3 -6.2 A7 7 0 0 1 5.4 -4.4" />
-                  <path d="M3 -6.3 L5.6 -4.2 L3.4 -1.8" />
-                </g>
-              ))}
-            </g>
+            <image href="/images/orbit/recycling.svg" x="-8.5" y="-8.5" width="17" height="17" aria-hidden="true" />
           )}
           {icon.id === "sensor" && (
             <g fill="none" stroke="#13231d" stroke-width="1.1" stroke-linecap="round">

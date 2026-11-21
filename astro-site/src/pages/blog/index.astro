@@ -7,18 +7,21 @@ const posts = [
     title: "Santa Barbara, after the map ends",
     description: "A visual walk through The Last of Us Part II's final coast: place names, abandoned neighborhoods, and the uneasy beauty of arrival.",
     href: "/blog/2026/08/the-last-of-us-2-santa-barbara/",
+    image: { src: "/blog/tlou2-santa-barbara/mesa-bluff-park-preview.webp", width: 800, height: 450 },
   },
   {
     date: "August 2, 2026",
     title: "The Last of Us Part II and the life of a trash bin",
     description: "What a few quiet bins reveal about infrastructure, care, and the waste systems we only notice when they stop working.",
     href: "/blog/2026/08/the-last-of-us-2-trash-bins/",
+    image: { src: "/blog/tlou2-waste/recycling-bins-preview.webp", width: 800, height: 450 },
   },
   {
     date: "January 27, 2025",
     title: "Welcome to the blog",
     description: "A small space for notes on making, learning, and the systems behind the work.",
     href: "/blog/2025/01/welcome-to-the-blog/",
+    image: { src: "/blog/thumb16.jpg", width: 511, height: 340 },
   },
 ];
 ---
@@ -32,14 +35,87 @@ const posts = [
   <section class="section page-shell writing-list">
     {posts.map((post, index) => (
       <a class="writing-entry" href={post.href}>
-        <span class="writing-entry__index">0{index + 1}</span>
-        <span class="writing-entry__date">{post.date}</span>
-        <span class="writing-entry__body">
+        <div class="writing-entry__body">
+          <span class="writing-entry__date">{post.date}</span>
           <h2>{post.title}</h2>
           <p>{post.description}</p>
+        </div>
+        <span class="writing-entry__media">
+          <img {...post.image} alt="" loading={index === 0 ? "eager" : "lazy"} decoding="async" />
+          <span class="writing-entry__arrow" aria-hidden="true">↗</span>
         </span>
-        <span class="writing-entry__arrow">↗</span>
       </a>
     ))}
   </section>
 </BaseLayout>
+
+<style>
+  .writing-entry {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.86fr);
+    gap: clamp(1.25rem, 5vw, 4rem);
+    transition: color 180ms ease;
+  }
+
+  .writing-entry:hover {
+    padding-inline: 0;
+  }
+
+  .writing-entry:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 5px;
+  }
+
+  .writing-entry__date {
+    display: block;
+    margin-bottom: 0.75rem;
+  }
+
+  .writing-entry__body p {
+    max-width: 48ch;
+  }
+
+  .writing-entry__media {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    aspect-ratio: 16 / 9;
+    border: 1px solid var(--line);
+    border-radius: 0.6rem;
+  }
+
+  .writing-entry__media img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 250ms ease;
+  }
+
+  .writing-entry:is(:hover, :focus-visible) img {
+    transform: scale(1.035);
+  }
+
+  .writing-entry__arrow {
+    position: absolute;
+    right: 0.65rem;
+    bottom: 0.65rem;
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border: 1px solid rgb(255 255 255 / 45%);
+    border-radius: 50%;
+    background: rgb(15 23 20 / 82%);
+    color: white;
+    font-size: 1rem;
+    letter-spacing: 0;
+    line-height: 1;
+  }
+
+  @media (max-width: 620px) {
+    .writing-entry {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1rem;
+    }
+  }
+</style>

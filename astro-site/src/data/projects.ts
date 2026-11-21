@@ -10,6 +10,26 @@ export interface Project {
 
 export const projects: Project[] = [
   {
+    slug: "better-food-pantry",
+    title: "Better Food Pantry",
+    eyebrow: "Hardware + web",
+    description:
+      "A pantry app for CSUN students, donors, and staff: a Wi-Fi scale logs donations into live stock, carts check food-group coverage, and staff run pickups from one dashboard.",
+    stack: ["React", "Express", "Supabase", "ESP32", "C++"],
+    href: "https://github.com/AvocadoGG1/sose-hackathon-2026",
+    accent: "coral",
+  },
+  {
+    slug: "parkii",
+    title: "Parkii",
+    eyebrow: "Real-time vision",
+    description:
+      "Live street-parking availability from public cameras: YOLO spots parked cars, Convex tracks open stalls in real time, and a Claude voice agent finds and holds a spot.",
+    stack: ["TypeScript", "Python", "YOLO", "Convex", "Claude"],
+    href: "https://github.com/nathanleung0/Parkii",
+    accent: "sky",
+  },
+  {
     slug: "csub-procurement-assistant",
     title: "CSUB Procurement Assistant",
     eyebrow: "Policy-aware AI",

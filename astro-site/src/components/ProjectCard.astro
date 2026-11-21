@@ -1,6 +1,7 @@
 ---
 import type { Project } from "../data/projects";
 import ProjectHero from "./ProjectHero.astro";
+import ProjectAnimation from "./ProjectAnimation.astro";
 
 interface Props {
   project: Project;
@@ -11,12 +12,13 @@ const { project, index } = Astro.props;
 ---
 
 <article class:list={["project-card", `project-card--${project.accent}`]}>
+  <div class="project-card__media">
+    <ProjectHero slug={project.slug} title={project.title} />
+    <ProjectAnimation slug={project.slug} title={project.title} />
+    <span class="project-card__index">0{index + 1}</span>
+    <span class="project-card__arrow" aria-hidden="true">↗</span>
+  </div>
   <a class="project-card__link" href={project.href} target="_blank" rel="noreferrer">
-    <div class="project-card__media">
-      <ProjectHero slug={project.slug} title={project.title} />
-      <span class="project-card__index">0{index + 1}</span>
-      <span class="project-card__arrow" aria-hidden="true">↗</span>
-    </div>
     <div class="project-card__body">
       <p class="project-card__eyebrow">{project.eyebrow}</p>
       <h3>{project.title}</h3>
@@ -30,3 +32,27 @@ const { project, index } = Astro.props;
     </div>
   </a>
 </article>
+
+<style>
+  .project-card {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .project-card__link {
+    flex: 1;
+    height: auto;
+  }
+
+  .project-card__link::after {
+    position: absolute;
+    z-index: 2;
+    inset: 0;
+    content: "";
+  }
+
+  .project-card__link:focus-visible::after {
+    outline: 2px solid var(--ink);
+    outline-offset: 4px;
+  }
+</style>

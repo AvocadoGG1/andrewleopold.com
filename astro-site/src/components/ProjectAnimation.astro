@@ -1,0 +1,199 @@
+---
+interface Props {
+  slug: string;
+  title: string;
+}
+
+const { slug, title } = Astro.props;
+const animations = import.meta.glob<string>("../assets/animations/*.riv", {
+  eager: true,
+  import: "default",
+  query: "?url&no-inline",
+});
+const source = animations[`../assets/animations/${slug}.riv`];
+---
+
+{source && (
+  <>
+    <canvas
+      class="project-animation"
+      data-project-rive={source}
+      data-artboard={title}
+      aria-hidden="true"
+    ></canvas>
+    <button class="project-animation__control" type="button" data-project-play hidden>
+      <span aria-hidden="true" data-play-icon>▶</span>
+      <span data-play-label>Play</span>
+      <span class="project-animation__label"> demo for {title}</span>
+    </button>
+  </>
+)}
+
+<script>
+  import type { Rive as RivePlayer } from "@rive-app/webgl2";
+
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const startScenes = new Map<Element, () => void>();
+  const observer = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (entry.intersectionRatio < 0.5 || reduceMotion.matches) continue;
+      observer.unobserve(entry.target);
+      startScenes.get(entry.target)?.();
+      startScenes.delete(entry.target);
+    }
+  }, { threshold: 0.5 });
+
+  document.querySelectorAll<HTMLCanvasElement>("[data-project-rive]").forEach((canvas) => {
+    const button = canvas.parentElement?.querySelector<HTMLButtonElement>("[data-project-play]");
+    const label = button?.querySelector("[data-play-label]");
+    const icon = button?.querySelector("[data-play-icon]");
+    if (!button || !label || !icon) return;
+
+    const playback = {
+      artboard: canvas.dataset.artboard,
+      stateMachines: "Project Demo",
+      autoplay: true,
+    };
+    let player: RivePlayer | undefined;
+    let busy = false;
+    let manual = false;
+
+    function updateControl(played: boolean) {
+      label!.textContent = played ? "Replay" : "Play";
+      icon!.textContent = played ? "↻" : "▶";
+    }
+
+    async function playScene() {
+      if (busy) return;
+      if (player) {
+        player.reset(playback);
+        player.resizeDrawingSurfaceToCanvas();
+        canvas.classList.add("is-ready");
+        updateControl(true);
+        return;
+      }
+
+      busy = true;
+      try {
+        const { Fit, Layout, Rive } = await import("@rive-app/webgl2");
+        if (reduceMotion.matches && !manual) {
+          busy = false;
+          return;
+        }
+
+        const animation = new Rive({
+          ...playback,
+          src: canvas.dataset.projectRive,
+          canvas,
+          layout: new Layout({ fit: Fit.Cover }),
+          useOffscreenRenderer: true,
+          shouldDisableRiveListeners: true,
+          onLoad: () => {
+            busy = false;
+            player = animation;
+            const resize = () => animation.resizeDrawingSurfaceToCanvas();
+            resize();
+            const sizeObserver = new ResizeObserver(resize);
+            sizeObserver.observe(canvas);
+            // The demo ends in a looping idle state; only run it while the card is visible.
+            new IntersectionObserver(([entry]) => {
+              if (!canvas.classList.contains("is-ready")) return;
+              if (entry.isIntersecting) animation.play();
+              else animation.pause();
+            }).observe(canvas);
+            if (manual || !reduceMotion.matches) {
+              canvas.classList.add("is-ready");
+              updateControl(true);
+            } else {
+              animation.pause();
+            }
+          },
+          onLoadError: () => {
+            busy = false;
+            animation.cleanup();
+          },
+        });
+      } catch {
+        busy = false;
+      }
+    }
+
+    button.hidden = false;
+    button.addEventListener("click", () => {
+      manual = true;
+      observer.unobserve(canvas);
+      startScenes.delete(canvas);
+      void playScene();
+    });
+    reduceMotion.addEventListener("change", (event) => {
+      if (!event.matches) return;
+      manual = false;
+      player?.pause();
+      canvas.classList.remove("is-ready");
+      updateControl(false);
+    });
+    if (!reduceMotion.matches) {
+      startScenes.set(canvas, () => void playScene());
+      observer.observe(canvas);
+    }
+  });
+</script>
+
+<style>
+  .project-animation {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .project-animation.is-ready {
+    visibility: visible;
+    background-image: radial-gradient(circle at 2px 2px, rgb(19 35 29 / 16%) 1px, transparent 1.4px);
+    background-size: 16px 16px;
+  }
+
+  /* Keep the SVG's accessible description while the canvas is visible. */
+  :global(.project-card__media:has(.project-animation.is-ready) > .project-hero) {
+    opacity: 0;
+  }
+
+  .project-animation__control:not([hidden]) {
+    position: absolute;
+    z-index: 3;
+    bottom: 0.7rem;
+    left: 0.8rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 36px;
+    padding: 0 0.65rem;
+    border: 1px solid var(--ink);
+    background: var(--paper-bright);
+    color: var(--ink);
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.65rem;
+  }
+
+  .project-animation__control:hover {
+    background: var(--lime);
+  }
+
+  .project-animation__control:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
+
+  .project-animation__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+</style>
