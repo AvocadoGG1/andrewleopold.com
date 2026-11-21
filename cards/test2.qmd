@@ -1,7 +1,0 @@
----
-title: "test"
-image: "img/images.png"                              # hex-logo
-description: |
-  This is template
-categories: [Java, Springboot]
----

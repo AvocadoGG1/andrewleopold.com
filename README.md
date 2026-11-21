@@ -1,6 +1,6 @@
 # Andrew Garcia Leopold — portfolio
 
-The portfolio is migrating from Quarto to Astro with TypeScript, CSS, and the Rive web runtime.
+The portfolio is built with Astro, TypeScript, CSS, and the Rive web runtime, and hosted on GitHub Pages.
 
 ## Run locally
 
