@@ -33,110 +33,135 @@ const source = animations[`../assets/animations/${slug}.riv`];
   import type { Rive as RivePlayer } from "@rive-app/webgl2";
 
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const startScenes = new Map<Element, () => void>();
-  const observer = new IntersectionObserver((entries) => {
-    for (const entry of entries) {
-      if (entry.intersectionRatio < 0.5 || reduceMotion.matches) continue;
-      observer.unobserve(entry.target);
-      startScenes.get(entry.target)?.();
-      startScenes.delete(entry.target);
-    }
-  }, { threshold: 0.5 });
 
-  document.querySelectorAll<HTMLCanvasElement>("[data-project-rive]").forEach((canvas) => {
-    const button = canvas.parentElement?.querySelector<HTMLButtonElement>("[data-project-play]");
-    const label = button?.querySelector("[data-play-label]");
-    const icon = button?.querySelector("[data-play-icon]");
-    if (!button || !label || !icon) return;
+  // Runs on every page view (the site swaps pages in place so the music player keeps
+  // playing), and tears the WebGL players down before the next page swaps in.
+  function setUpProjectAnimations() {
+    const pageGone = new AbortController();
+    const cleanups: (() => void)[] = [];
+    document.addEventListener("astro:before-swap", () => {
+      pageGone.abort();
+      cleanups.forEach((cleanup) => cleanup());
+    }, { once: true });
 
-    const playback = {
-      artboard: canvas.dataset.artboard,
-      stateMachines: "Project Demo",
-      autoplay: true,
-    };
-    let player: RivePlayer | undefined;
-    let busy = false;
-    let manual = false;
+    const startScenes = new Map<Element, () => void>();
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.intersectionRatio < 0.5 || reduceMotion.matches) continue;
+        observer.unobserve(entry.target);
+        startScenes.get(entry.target)?.();
+        startScenes.delete(entry.target);
+      }
+    }, { threshold: 0.5 });
+    cleanups.push(() => observer.disconnect());
 
-    function updateControl(played: boolean) {
-      label!.textContent = played ? "Replay" : "Play";
-      icon!.textContent = played ? "↻" : "▶";
-    }
+    document.querySelectorAll<HTMLCanvasElement>("[data-project-rive]").forEach((canvas) => {
+      const button = canvas.parentElement?.querySelector<HTMLButtonElement>("[data-project-play]");
+      const label = button?.querySelector("[data-play-label]");
+      const icon = button?.querySelector("[data-play-icon]");
+      if (!button || !label || !icon) return;
 
-    async function playScene() {
-      if (busy) return;
-      if (player) {
-        player.reset(playback);
-        player.resizeDrawingSurfaceToCanvas();
-        canvas.classList.add("is-ready");
-        updateControl(true);
-        return;
+      const playback = {
+        artboard: canvas.dataset.artboard,
+        stateMachines: "Project Demo",
+        autoplay: true,
+      };
+      let player: RivePlayer | undefined;
+      let busy = false;
+      let manual = false;
+
+      function updateControl(played: boolean) {
+        label!.textContent = played ? "Replay" : "Play";
+        icon!.textContent = played ? "↻" : "▶";
       }
 
-      busy = true;
-      try {
-        const { Fit, Layout, Rive } = await import("@rive-app/webgl2");
-        if (reduceMotion.matches && !manual) {
-          busy = false;
+      async function playScene() {
+        if (busy) return;
+        if (player) {
+          player.reset(playback);
+          player.resizeDrawingSurfaceToCanvas();
+          canvas.classList.add("is-ready");
+          updateControl(true);
           return;
         }
 
-        const animation = new Rive({
-          ...playback,
-          src: canvas.dataset.projectRive,
-          canvas,
-          layout: new Layout({ fit: Fit.Cover }),
-          useOffscreenRenderer: true,
-          shouldDisableRiveListeners: true,
-          onLoad: () => {
+        busy = true;
+        try {
+          const { Fit, Layout, Rive } = await import("@rive-app/webgl2");
+          if (reduceMotion.matches && !manual) {
             busy = false;
-            player = animation;
-            const resize = () => animation.resizeDrawingSurfaceToCanvas();
-            resize();
-            const sizeObserver = new ResizeObserver(resize);
-            sizeObserver.observe(canvas);
-            // The demo ends in a looping idle state; only run it while the card is visible.
-            new IntersectionObserver(([entry]) => {
-              if (!canvas.classList.contains("is-ready")) return;
-              if (entry.isIntersecting) animation.play();
-              else animation.pause();
-            }).observe(canvas);
-            if (manual || !reduceMotion.matches) {
-              canvas.classList.add("is-ready");
-              updateControl(true);
-            } else {
-              animation.pause();
-            }
-          },
-          onLoadError: () => {
-            busy = false;
-            animation.cleanup();
-          },
-        });
-      } catch {
-        busy = false;
-      }
-    }
+            return;
+          }
 
-    button.hidden = false;
-    button.addEventListener("click", () => {
-      manual = true;
-      observer.unobserve(canvas);
-      startScenes.delete(canvas);
-      void playScene();
+          const animation = new Rive({
+            ...playback,
+            src: canvas.dataset.projectRive,
+            canvas,
+            layout: new Layout({ fit: Fit.Cover }),
+            useOffscreenRenderer: true,
+            shouldDisableRiveListeners: true,
+            onLoad: () => {
+              busy = false;
+              if (pageGone.signal.aborted) {
+                animation.cleanup();
+                return;
+              }
+              player = animation;
+              const resize = () => animation.resizeDrawingSurfaceToCanvas();
+              resize();
+              const sizeObserver = new ResizeObserver(resize);
+              sizeObserver.observe(canvas);
+              // The demo ends in a looping idle state; only run it while the card is visible.
+              const visibility = new IntersectionObserver(([entry]) => {
+                if (!canvas.classList.contains("is-ready")) return;
+                if (entry.isIntersecting) animation.play();
+                else animation.pause();
+              });
+              visibility.observe(canvas);
+              cleanups.push(() => {
+                sizeObserver.disconnect();
+                visibility.disconnect();
+                animation.cleanup();
+              });
+              if (manual || !reduceMotion.matches) {
+                canvas.classList.add("is-ready");
+                updateControl(true);
+              } else {
+                animation.pause();
+              }
+            },
+            onLoadError: () => {
+              busy = false;
+              animation.cleanup();
+            },
+          });
+        } catch {
+          busy = false;
+        }
+      }
+
+      button.hidden = false;
+      button.addEventListener("click", () => {
+        manual = true;
+        observer.unobserve(canvas);
+        startScenes.delete(canvas);
+        void playScene();
+      });
+      reduceMotion.addEventListener("change", (event) => {
+        if (!event.matches) return;
+        manual = false;
+        player?.pause();
+        canvas.classList.remove("is-ready");
+        updateControl(false);
+      }, { signal: pageGone.signal });
+      if (!reduceMotion.matches) {
+        startScenes.set(canvas, () => void playScene());
+        observer.observe(canvas);
+      }
     });
-    reduceMotion.addEventListener("change", (event) => {
-      if (!event.matches) return;
-      manual = false;
-      player?.pause();
-      canvas.classList.remove("is-ready");
-      updateControl(false);
-    });
-    if (!reduceMotion.matches) {
-      startScenes.set(canvas, () => void playScene());
-      observer.observe(canvas);
-    }
-  });
+  }
+
+  document.addEventListener("astro:page-load", setUpProjectAnimations);
 </script>
 
 <style>

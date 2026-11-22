@@ -1,5 +1,7 @@
 ---
 import "../styles/global.css";
+import { ClientRouter } from "astro:transitions";
+import MusicPlayer from "../components/MusicPlayer.astro";
 
 interface Props {
   title?: string;
@@ -29,6 +31,8 @@ const navItems = [
     <meta name="description" content={description} />
     <link rel="icon" type="image/png" href="/images/AGLfavicon.png" />
     <title>{title}</title>
+    <!-- Swap pages in place so the music player keeps playing between pages. -->
+    <ClientRouter />
     <slot name="head" />
   </head>
   <body>
@@ -63,8 +67,9 @@ const navItems = [
     </main>
 
     <footer class="site-footer">
-      <p>Built with intention · CSUN · 2026</p>
+      <p>Andrew Garcia Leopold - 2026</p>
       <a href="#top">Back to top ↑</a>
     </footer>
+    <MusicPlayer />
   </body>
 </html>

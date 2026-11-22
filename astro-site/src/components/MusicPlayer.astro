@@ -1,0 +1,301 @@
+---
+// Opt-in music: a corner button that loads Spotify only when a visitor asks for it.
+// Nothing is fetched from Spotify and nothing plays until the first click.
+// The songs come from this public playlist (Spotify → Share → Copy link to playlist);
+// its track list is read from Spotify each time the site is built, then shuffled per visit.
+const PLAYLIST_URL = "https://open.spotify.com/playlist/3O9s35ltzP0UYsUMgOZxKA";
+
+// Used if Spotify can't be reached during the build (the playlist as of Nov 2026).
+const FALLBACK_TRACKS = [
+  "2RFSog931z758TPgpKhN0h", "25KN5IFew2JifHoqx5Q7Z7", "5uKBhXUSYkwdoV4M6vfn8l", "3uS7A81hjNbb17bbRlqhYi",
+  "76GlO5H5RT6g7y0gev86Nk", "6anGosAX39TdpJGNQH3H9n", "3zEN0ii6s4DHHBpnTp3RP7", "6fNhZRFEkBfgW39W3wKARJ",
+  "52r99SaNd2bOUPcDcUogZ9", "1Gqpa08T7eBAvPQj9O9L2Q", "7gUpO6td4OOnu0Lf9vhcIV", "4qZHGxLhYIpq5Dsxb45BLm",
+  "0COqiPhxzoWICwFCS4eZcp", "3RiPr603aXAoi4GHyXx0uy", "5JVbvCHX10U2pLa5DEqGav", "1175r6ZmkUjX8dRJLz9Ohk",
+  "5tALkmrC4bRfrSDLimAzuq", "1TayNhoH7cuNwMO8F058Ei", "2yWtbIBhuwJ6GHR5X5qP4O", "51ODNNDZm21HU7wI7cccRr",
+  "1U5KLauD740gADxs1pAEyh", "2CEgGE6aESpnmtfiZwYlbV", "3eOeuofLjOgjOCs7eWuvZ0", "5yDL13y5giogKs2fSNf7sj",
+  "7x5xYW5W42OGPAdHUyyguy", "6sy3LkhNFjJWlaeSMNwQ62", "1i1fxkWeaMmKEB4T7zqbzK", "1Lim1Py7xBgbAkAys3AGAG",
+  "056tSFlscNebcQL9MuSpOZ", "5vlEg2fT4cFWAqU5QptIpQ", "5jsw9uXEGuKyJzs0boZ1bT", "45sDIKapDyxPl307QpEAwl",
+  "2i0AUcEnsDm3dsqLrFWUCq", "0W4Kpfp1w2xkY3PrV714B7", "4gbVRS8gloEluzf0GzDOFc", "6YUTL4dYpB9xZO5qExPf05",
+  "59dLtGBS26x7kc0rHbaPrq", "0nrRP2bk19rLc0orkWPQk2", "2QtJA4gbwe1AcanB2p21aP", "5UqCQaDshqbIk3pkhy4Pjg",
+  "60wwxj6Dd9NJlirf84wr2c", "6Tg6sBasrtMQOvFW5gyjGK", "1E2EpkWjDRXLI2E0RYJllc", "3JA9Jsuxr4xgHXEawAdCp4",
+  "31yNI198llLJyOfqSHbw9B", "2UCExiqvlOv8UUvi86snDu", "0zke8Vmo0bgbPjxL3pUhqk",
+];
+
+const playlistId = PLAYLIST_URL.match(/playlist\/([A-Za-z0-9]+)/)?.[1];
+
+async function playlistTracks(id: string): Promise<string[]> {
+  try {
+    const html = await (await fetch(`https://open.spotify.com/embed/playlist/${id}`)).text();
+    const data = html.match(/<script id="__NEXT_DATA__"[^>]*>(.*?)<\/script>/s)?.[1] ?? "";
+    const ids = [...new Set([...data.matchAll(/"uri":"spotify:track:([A-Za-z0-9]+)"/g)].map((m) => m[1]))];
+    return ids.length ? ids : FALLBACK_TRACKS;
+  } catch {
+    return FALLBACK_TRACKS;
+  }
+}
+
+const tracks = playlistId ? await playlistTracks(playlistId) : [];
+---
+
+{tracks.length > 0 && (
+  <div class="music" data-music data-tracks={tracks.join(",")} transition:persist="music-player">
+    <div class="music__panel" data-music-panel hidden>
+      <div class="music__embed" data-music-embed></div>
+      <button class="music__close" type="button" data-music-close aria-label="Minimize music player" title="Minimize (keeps playing)">–</button>
+    </div>
+    <div class="music__controls">
+      <button class="music__round" type="button" data-music-next aria-label="Next song" title="Next song" hidden>⏭</button>
+      <button class="music__round" type="button" data-music-expand aria-label="Show music player" title="Show player" hidden>▴</button>
+      <button class="music__toggle" type="button" data-music-toggle aria-pressed="false">
+        <span class="music__icon" aria-hidden="true">♪</span>
+        <span data-music-label>Play music</span>
+      </button>
+    </div>
+  </div>
+)}
+
+<script>
+  type Playback = { isPaused: boolean; position: number; duration: number };
+  type Controller = {
+    play: () => void;
+    pause: () => void;
+    resume: () => void;
+    loadUri: (uri: string) => void;
+    addListener: (event: string, cb: (e: { data: Playback }) => void) => void;
+  };
+  type IFrameAPI = {
+    createController: (el: HTMLElement, opts: Record<string, unknown>, cb: (c: Controller) => void) => void;
+  };
+
+  // This script runs once. The player element is kept across page changes (transition:persist),
+  // so the music carries on while visitors move around the site.
+  const root = document.querySelector<HTMLElement>("[data-music]");
+  if (root) {
+    const panel = root.querySelector<HTMLElement>("[data-music-panel]")!;
+    const embed = root.querySelector<HTMLElement>("[data-music-embed]")!;
+    const toggle = root.querySelector<HTMLButtonElement>("[data-music-toggle]")!;
+    const label = root.querySelector<HTMLElement>("[data-music-label]")!;
+    const close = root.querySelector<HTMLButtonElement>("[data-music-close]")!;
+    const expand = root.querySelector<HTMLButtonElement>("[data-music-expand]")!;
+    const next = root.querySelector<HTMLButtonElement>("[data-music-next]")!;
+
+    // A fresh shuffle on every visit (Fisher–Yates).
+    const queue = (root.dataset.tracks ?? "").split(",").filter(Boolean);
+    for (let i = queue.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [queue[i], queue[j]] = [queue[j], queue[i]];
+    }
+    let index = 0;
+
+    let controller: Controller | null = null;
+    let playing = false;
+    let loading = false;
+    let advancing = false; // a new song is loading; ignore "ended" signals from the old one
+    let playWhenReady = false;
+
+    const render = () => {
+      toggle.setAttribute("aria-pressed", String(playing));
+      root.classList.toggle("is-playing", playing);
+      label.textContent = !controller ? "Play music" : playing ? "Mute" : "Unmute";
+    };
+
+    const playTrack = (i: number) => {
+      if (!controller) return;
+      index = (i + queue.length) % queue.length;
+      advancing = true;
+      playWhenReady = true;
+      controller.loadUri(`spotify:track:${queue[index]}`);
+    };
+
+    const load = () => {
+      if (loading) return;
+      loading = true;
+      label.textContent = "Loading…";
+      panel.hidden = false;
+      (window as unknown as { onSpotifyIframeApiReady: (api: IFrameAPI) => void }).onSpotifyIframeApiReady = (api) => {
+        api.createController(
+          embed,
+          { uri: `spotify:track:${queue[index]}`, width: "100%", height: 152, theme: 0 },
+          (c) => {
+            controller = c;
+            playWhenReady = true;
+            // "ready" fires for the first song and again after each loadUri.
+            c.addListener("ready", () => {
+              if (playWhenReady) c.play();
+              playWhenReady = false;
+              next.hidden = false;
+              render();
+            });
+            c.addListener("playback_update", ({ data }) => {
+              playing = !data.isPaused;
+              if (playing && data.position < data.duration - 2000) advancing = false;
+              // When a song finishes, move on to the next one in the shuffled queue.
+              const ended = data.duration > 0 && data.position >= data.duration - 750;
+              if (ended && !advancing) playTrack(index + 1);
+              render();
+            });
+          },
+        );
+      };
+      const script = document.createElement("script");
+      script.src = "https://open.spotify.com/embed/iframe-api/v1";
+      script.async = true;
+      document.head.append(script);
+    };
+
+    // Minimizing only hides the player (the iframe stays loaded), so music keeps playing.
+    const setMinimized = (minimized: boolean) => {
+      root.classList.toggle("is-minimized", minimized);
+      panel.setAttribute("aria-hidden", String(minimized));
+      expand.hidden = !minimized;
+    };
+
+    toggle.addEventListener("click", () => {
+      if (!controller) return load();
+      if (playing) controller.pause();
+      else controller.resume();
+    });
+    next.addEventListener("click", () => playTrack(index + 1));
+    close.addEventListener("click", () => setMinimized(true));
+    expand.addEventListener("click", () => setMinimized(false));
+  }
+</script>
+
+<style>
+  .music {
+    position: fixed;
+    right: max(16px, env(safe-area-inset-right));
+    bottom: max(16px, env(safe-area-inset-bottom));
+    z-index: 50;
+    display: grid;
+    justify-items: end;
+    gap: 0.6rem;
+    width: min(340px, calc(100vw - 32px));
+    pointer-events: none;
+  }
+
+  .music > * {
+    pointer-events: auto;
+  }
+
+  .music__panel {
+    position: relative;
+    width: 100%;
+    padding: 6px;
+    border: 1px solid var(--ink);
+    border-radius: 18px;
+    background: var(--paper-bright);
+    box-shadow: 0 12px 32px rgba(19, 35, 29, 0.18);
+  }
+
+  .music__panel[hidden] {
+    display: none;
+  }
+
+  /* Minimized: keep the iframe alive (so audio continues) but take it out of view. */
+  .music.is-minimized .music__panel {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    padding: 0;
+    border: 0;
+    opacity: 0;
+    pointer-events: none;
+    clip-path: inset(50%);
+  }
+
+  .music__controls {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .music__round {
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--ink);
+    border-radius: 50%;
+    background: var(--paper-bright);
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.85rem;
+    line-height: 1;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(19, 35, 29, 0.18);
+  }
+
+  .music__round[hidden] {
+    display: none;
+  }
+
+  .music__embed,
+  .music__embed :global(iframe) {
+    display: block;
+    width: 100%;
+    min-height: 152px;
+    border: 0;
+    border-radius: 12px;
+  }
+
+  .music__close {
+    position: absolute;
+    top: -10px;
+    left: -10px;
+    width: 26px;
+    height: 26px;
+    border: 1px solid var(--ink);
+    border-radius: 50%;
+    background: var(--paper-bright);
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.95rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .music__toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.6rem 1rem;
+    border: 1px solid var(--ink);
+    border-radius: 999px;
+    background: var(--ink);
+    color: var(--paper-bright);
+    font: inherit;
+    font-size: 0.74rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(19, 35, 29, 0.22);
+  }
+
+  .music__toggle:focus-visible,
+  .music__close:focus-visible,
+  .music__round:focus-visible {
+    outline: 2px solid var(--ink-soft);
+    outline-offset: 3px;
+  }
+
+  .music__icon {
+    display: inline-block;
+    font-size: 0.95rem;
+  }
+
+  .music.is-playing .music__icon {
+    animation: music-bob 1.2s ease-in-out infinite;
+  }
+
+  @keyframes music-bob {
+    50% {
+      transform: translateY(-3px) rotate(-8deg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .music.is-playing .music__icon {
+      animation: none;
+    }
+  }
+</style>

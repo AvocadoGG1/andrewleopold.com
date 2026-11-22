@@ -16,17 +16,27 @@ import LogoMark from "./LogoMark.astro";
 </div>
 
 <script>
-  const shell = document.querySelector<HTMLElement>("[data-rive-shell]");
-  const canvas = shell?.querySelector<HTMLCanvasElement>("[data-rive-canvas]");
-  const source = canvas?.dataset.riveSrc;
+  // Runs on every page view (pages are swapped in place); the logo only exists on the home page.
+  function setUpRiveLogo() {
+    const shell = document.querySelector<HTMLElement>("[data-rive-shell]");
+    const canvas = shell?.querySelector<HTMLCanvasElement>("[data-rive-canvas]");
+    const source = canvas?.dataset.riveSrc;
+    if (!shell || !canvas || !source) return;
 
-  if (shell && canvas && source) {
+    let gone = false;
+    let cleanup = () => {};
+    document.addEventListener("astro:before-swap", () => {
+      gone = true;
+      cleanup();
+    }, { once: true });
+
     fetch(source, { method: "HEAD" })
       .then((response) => {
         if (!response.ok) throw new Error("No Rive asset found; using SVG fallback.");
         return import("@rive-app/webgl2");
       })
       .then(({ Rive }) => {
+        if (gone) return;
         const animation = new Rive({
           src: source,
           canvas,
@@ -38,9 +48,15 @@ import LogoMark from "./LogoMark.astro";
           },
           onLoadError: () => shell.classList.add("is-rive-fallback"),
         });
-
-        window.addEventListener("resize", () => animation.resizeDrawingSurfaceToCanvas());
+        const resize = () => animation.resizeDrawingSurfaceToCanvas();
+        window.addEventListener("resize", resize);
+        cleanup = () => {
+          window.removeEventListener("resize", resize);
+          animation.cleanup();
+        };
       })
       .catch(() => shell.classList.add("is-rive-fallback"));
   }
+
+  document.addEventListener("astro:page-load", setUpRiveLogo);
 </script>

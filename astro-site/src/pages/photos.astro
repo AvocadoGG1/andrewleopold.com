@@ -3,31 +3,103 @@ import { Image } from "astro:assets";
 import type { ImageMetadata } from "astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 
-const imageFiles = import.meta.glob<ImageMetadata>("../assets/photos/*.{avif,jpg,jpeg,png,webp}", {
+// Photos live in src/assets/photos/<yyyy-mm-dd-event-slug>/<nn-description>.jpg.
+// Each folder is one event (newest first); add its title and details below.
+const EVENTS: Record<string, { title: string; when: string; where: string; blurb?: string }> = {
+  "2026-11-20-google-playa-vista": {
+    title: "Google, Playa Vista",
+    when: "November 2026",
+    where: "Los Angeles, CA",
+    blurb: "An evening at Google's Spruce Goose hangar campus.",
+  },
+  "2026-10-23-calhacks": {
+    title: "CalHacks",
+    when: "October 2026",
+    where: "San Francisco, CA",
+    blurb: "A weekend of building at the Palace of Fine Arts, including a workshop on multi-agent teams.",
+  },
+  "2026-10-19-sose-hackathon": {
+    title: "SOSE 2026 Hackathon",
+    when: "October 2026",
+    where: "Northridge, CA",
+    blurb: "Team Haxagon built Better Food Pantry: an ESP32 scale that weighs donations and syncs the pantry's stock.",
+  },
+  "2026-08-15-piedra-blanca-hike": {
+    title: "Piedra Blanca hike",
+    when: "August 2026",
+    where: "Los Padres National Forest, CA",
+    blurb: "Wind-carved sandstone, balanced boulders, a wild beehive tucked into the rock, and the last light on the ridgelines.",
+  },
+  "2026-08-05-deloitte-university": {
+    title: "Deloitte University",
+    when: "August 2026",
+    where: "Westlake, TX",
+  },
+  "2026-08-03-simi-valley-landfill-tour": {
+    title: "Simi Valley Landfill tour",
+    when: "August 2026",
+    where: "Simi Valley, CA",
+    blurb: "Seeing how a working landfill runs, down to the falcon that keeps the gulls away.",
+  },
+  "2026-07-12-cal-poly-ai-summer-camp": {
+    title: "AI Summer Camp at Cal Poly",
+    when: "July 2026",
+    where: "San Luis Obispo, CA",
+    blurb: "A week of AI sessions on campus, sunset hikes in the hills between them, and a train ride home along the coast.",
+  },
+};
+
+const imageFiles = import.meta.glob<ImageMetadata>("../assets/photos/**/*.{avif,jpg,jpeg,png,webp}", {
   eager: true,
   import: "default",
 });
-const photos = Object.entries(imageFiles).toSorted(([left], [right]) => left.localeCompare(right));
+
+const label = (slug: string) => slug.replace(/^\d+-/, "").replaceAll(/[-_]+/g, " ");
+const groups = new Map<string, { path: string; image: ImageMetadata }[]>();
+for (const [path, image] of Object.entries(imageFiles)) {
+  const parts = path.split("/");
+  const folder = parts.length > 4 ? parts.at(-2)! : "";
+  if (!groups.has(folder)) groups.set(folder, []);
+  groups.get(folder)!.push({ path, image });
+}
+const sections = [...groups.entries()]
+  .toSorted(([a], [b]) => b.localeCompare(a))
+  .map(([folder, photos]) => ({
+    folder,
+    info: EVENTS[folder] ?? (folder ? { title: label(folder.replace(/^\d{4}-\d{2}-(\d{2}-)?/, "")), when: "", where: "" } : null),
+    photos: photos.toSorted((a, b) => a.path.localeCompare(b.path)),
+  }));
 ---
 
-<BaseLayout title="Photos — Andrew Garcia Leopold" description="A photo gallery by Andrew Garcia Leopold.">
+<BaseLayout title="Photos — Andrew Garcia Leopold" description="Photos from events, hackathons, and trips by Andrew Garcia Leopold.">
   <section class="photos page-shell" id="top">
     <header class="photos__heading">
       <h1>Photos<span aria-hidden="true">.</span></h1>
     </header>
-    {photos.length ? (
-      <ul class="photos__grid">
-        {photos.map(([path, image]) => {
-          const description = path.slice(path.lastIndexOf("/") + 1, path.lastIndexOf(".")).replaceAll(/[-_]+/g, " ");
-          return (
-            <li>
-              <a href={image.src}>
-                <Image src={image} alt={description} width={Math.min(image.width, 900)} />
-              </a>
-            </li>
-          );
-        })}
-      </ul>
+    {sections.length ? (
+      sections.map(({ folder, info, photos }, sectionIndex) => (
+        <section class="event" id={folder || undefined}>
+          {info && (
+            <header class="event__heading">
+              <h2>{info.title}</h2>
+              <p class="event__meta">{[info.when, info.where].filter(Boolean).join(" · ")}</p>
+              {info.blurb && <p class="event__blurb">{info.blurb}</p>}
+            </header>
+          )}
+          <ul class="photos__grid">
+            {photos.map(({ path, image }) => {
+              const description = label(path.slice(path.lastIndexOf("/") + 1, path.lastIndexOf(".")));
+              return (
+                <li>
+                  <a href={image.src}>
+                    <Image src={image} alt={description} width={Math.min(image.width, 900)} loading={sectionIndex === 0 ? "eager" : "lazy"} />
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ))
     ) : (
       <p class="photos__empty">No photos yet.</p>
     )}
@@ -37,7 +109,7 @@ const photos = Object.entries(imageFiles).toSorted(([left], [right]) => left.loc
 <style>
   .photos {
     min-height: 66vh;
-    padding-block: clamp(3rem, 9vw, 7rem);
+    padding-block: clamp(2.5rem, 5vw, 4rem) clamp(3rem, 6vw, 5rem);
   }
 
   .photos__heading {
@@ -61,18 +133,69 @@ const photos = Object.entries(imageFiles).toSorted(([left], [right]) => left.loc
     font-size: 0.88rem;
   }
 
-  .photos__grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
-    gap: clamp(1rem, 3vw, 2rem);
+  .event {
+    padding-block: clamp(2rem, 5vw, 3.5rem);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .event:last-child {
+    border-bottom: 0;
+  }
+
+  .event__heading h2 {
     margin: 0;
-    padding: 2rem 0 0;
+  }
+
+  .event__meta {
+    margin: 0.5rem 0 0;
+    color: var(--ink-soft);
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .event__blurb {
+    max-width: 42rem;
+    margin: 0.75rem 0 0;
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+
+  .photos__grid {
+    columns: 3 16rem;
+    column-gap: clamp(0.75rem, 2vw, 1.25rem);
+    margin: 0;
+    padding: 1.5rem 0 0;
     list-style: none;
   }
 
+  .photos__grid li {
+    break-inside: avoid;
+    margin-bottom: clamp(0.75rem, 2vw, 1.25rem);
+  }
+
+  .photos__grid a {
+    display: block;
+    overflow: hidden;
+    border: 1px solid var(--ink);
+    border-radius: 6px;
+    background: var(--paper-bright);
+  }
+
   .photos__grid img {
+    display: block;
     width: 100%;
-    max-width: 900px;
     height: auto;
+    transition: transform 400ms ease;
+  }
+
+  .photos__grid a:is(:hover, :focus-visible) img {
+    transform: scale(1.03);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .photos__grid img {
+      transition: none;
+    }
   }
 </style>
