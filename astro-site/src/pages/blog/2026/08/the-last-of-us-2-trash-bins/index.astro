@@ -1,8 +1,15 @@
 ---
+import { Image } from "astro:assets";
+import floodedDumpsters from "../../../../../assets/blog/tlou2-waste/flooded-dumpsters.png";
+import recyclingBins from "../../../../../assets/blog/tlou2-waste/recycling-bins.png";
+import recyclingBinsWide from "../../../../../assets/blog/tlou2-waste/recycling-bins-wide.png";
+import serviceBin from "../../../../../assets/blog/tlou2-waste/service-bin.png";
 import BaseLayout from "../../../../../layouts/BaseLayout.astro";
 ---
 
 <BaseLayout
+  type="article"
+  image={recyclingBinsWide}
   title="The Last of Us Part II and the life of a trash bin - Andrew Garcia Leopold"
   description="A reflection on environmental storytelling, waste infrastructure, and the systems behind everyday disposal in The Last of Us Part II."
 >
@@ -15,7 +22,7 @@ import BaseLayout from "../../../../../layouts/BaseLayout.astro";
     </p>
 
     <figure class="article__media article__media--wide">
-      <img src="/blog/tlou2-waste/recycling-bins-wide.png" alt="Blue and green recycling bins in an overgrown room in The Last of Us Part II" loading="eager" />
+      <Image src={recyclingBinsWide} alt="Blue and green recycling bins in an overgrown room in The Last of Us Part II" loading="eager" sizes="(max-width: 960px) 100vw, 960px" widths={[480, 960, 1440]} />
       <figcaption>Two streams of material still marked out, even after the collection system has disappeared.</figcaption>
     </figure>
 
@@ -33,7 +40,7 @@ import BaseLayout from "../../../../../layouts/BaseLayout.astro";
       </p>
 
       <figure class="article__media">
-        <img src="/blog/tlou2-waste/recycling-bins.png" alt="Close view of blue and green recycling bins beside a counter in The Last of Us Part II" loading="lazy" />
+        <Image src={recyclingBins} alt="Close view of blue and green recycling bins beside a counter in The Last of Us Part II" loading="lazy" sizes="(max-width: 960px) 100vw, 960px" widths={[480, 960, 1440]} />
         <figcaption>The bins are not the story's center, but they make the abandoned room feel lived in.</figcaption>
       </figure>
 
@@ -53,7 +60,7 @@ import BaseLayout from "../../../../../layouts/BaseLayout.astro";
       </p>
 
       <figure class="article__media">
-        <img src="/blog/tlou2-waste/service-bin.png" alt="A black wheeled trash bin, cardboard, and loose waste beside a service door in The Last of Us Part II" loading="lazy" />
+        <Image src={serviceBin} alt="A black wheeled trash bin, cardboard, and loose waste beside a service door in The Last of Us Part II" loading="lazy" sizes="(max-width: 960px) 100vw, 960px" widths={[480, 960, 1440]} />
         <figcaption>A container designed for a route becomes a still life when the route stops.</figcaption>
       </figure>
 
@@ -67,7 +74,7 @@ import BaseLayout from "../../../../../layouts/BaseLayout.astro";
       </p>
 
       <figure class="article__media article__media--wide">
-        <img src="/blog/tlou2-waste/flooded-dumpsters.png" alt="Blue and yellow dumpsters partially submerged in a flooded basement in The Last of Us Part II" loading="lazy" />
+        <Image src={floodedDumpsters} alt="Blue and yellow dumpsters partially submerged in a flooded basement in The Last of Us Part II" loading="lazy" sizes="(max-width: 960px) 100vw, 960px" widths={[480, 960, 1440]} />
         <figcaption>Floodwater turns a routine container into a hazard that needs a careful recovery plan.</figcaption>
       </figure>
 

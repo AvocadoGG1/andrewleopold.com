@@ -9,7 +9,11 @@ npm install --prefix astro-site
 npm run dev
 ```
 
-The Astro site lives in `astro-site/` and the production build is written to `docs/` for GitHub Pages.
+The Astro site lives in `astro-site/`. Pushing to `main` builds and deploys it to GitHub Pages via `.github/workflows/deploy.yml`; no build output is committed. `npm run build` writes a local build to `astro-site/dist/`.
+
+## Images and resume
+
+Put blog images in `astro-site/src/assets/blog/` and render them with Astro's `<Image>` so they are resized and converted to WebP at build time. Only files that must keep a fixed URL (favicon, resume PDF) belong in `astro-site/public/`. When you add a new resume PDF, update `resumePdf` in `astro-site/src/pages/cv/index.astro`.
 
 ## Photos
 

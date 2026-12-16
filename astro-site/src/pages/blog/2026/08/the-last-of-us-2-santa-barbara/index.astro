@@ -1,8 +1,17 @@
 ---
+import { Image } from "astro:assets";
+import andrewAtSantaBarbaraArcade from "../../../../../assets/blog/tlou2-santa-barbara/andrew-at-santa-barbara-arcade.jpg";
+import andrewAtSantaBarbaraStation from "../../../../../assets/blog/tlou2-santa-barbara/andrew-at-santa-barbara-station.jpg";
+import mesaBluffPark from "../../../../../assets/blog/tlou2-santa-barbara/mesa-bluff-park.png";
+import overgrownNeighborhood from "../../../../../assets/blog/tlou2-santa-barbara/overgrown-neighborhood.png";
+import santaBarbaraCoast from "../../../../../assets/blog/tlou2-santa-barbara/santa-barbara-coast.png";
+import santaBarbaraMap from "../../../../../assets/blog/tlou2-santa-barbara/santa-barbara-map.png";
 import BaseLayout from "../../../../../layouts/BaseLayout.astro";
 ---
 
 <BaseLayout
+  type="article"
+  image={mesaBluffPark}
   title="Santa Barbara, after the map ends - Andrew Garcia Leopold"
   description="A visual reflection on the Santa Barbara chapter of The Last of Us Part II and the way its screenshots turn place into memory."
 >
@@ -15,7 +24,7 @@ import BaseLayout from "../../../../../layouts/BaseLayout.astro";
     </p>
 
     <figure class="article__media article__media--wide">
-      <img src="/blog/tlou2-santa-barbara/mesa-bluff-park.png" alt="A weathered Mesa Bluff Park sign in an overgrown Santa Barbara neighborhood in The Last of Us Part II" loading="eager" />
+      <Image src={mesaBluffPark} alt="A weathered Mesa Bluff Park sign in an overgrown Santa Barbara neighborhood in The Last of Us Part II" loading="eager" sizes="(max-width: 960px) 100vw, 960px" widths={[480, 960, 1440]} />
       <figcaption>A public sign still offering beach access, even after the public has disappeared.</figcaption>
     </figure>
 
@@ -33,10 +42,12 @@ import BaseLayout from "../../../../../layouts/BaseLayout.astro";
       <div class="field-comparison__pair">
         <figure class="field-comparison__figure">
           <div class="field-comparison__label">My photo / Santa Barbara</div>
-          <img
-            src="/blog/tlou2-santa-barbara/andrew-at-santa-barbara-arcade.jpg"
+          <Image
+            src={andrewAtSantaBarbaraArcade}
             alt="Andrew standing under a Santa Barbara arcade beside a public waste bin"
             loading="lazy"
+            sizes="(max-width: 760px) 100vw, 480px"
+            widths={[480, 960]}
           />
           <figcaption>The real place: a public bin, an arcade, and the everyday work of keeping people moving.</figcaption>
         </figure>
@@ -48,10 +59,12 @@ import BaseLayout from "../../../../../layouts/BaseLayout.astro";
 
         <figure class="field-comparison__figure">
           <div class="field-comparison__label">In game / Mesa Bluff Park</div>
-          <img
-            src="/blog/tlou2-santa-barbara/mesa-bluff-park.png"
+          <Image
+            src={mesaBluffPark}
             alt="Ellie reading a weathered Mesa Bluff Park sign in The Last of Us Part II"
             loading="lazy"
+            sizes="(max-width: 760px) 100vw, 480px"
+            widths={[480, 960]}
           />
           <figcaption>The imagined place: a sign still doing civic work after the routines around it disappear.</figcaption>
         </figure>
@@ -60,10 +73,12 @@ import BaseLayout from "../../../../../layouts/BaseLayout.astro";
       <div class="field-comparison__pair">
         <figure class="field-comparison__figure">
           <div class="field-comparison__label">My photo / Santa Barbara</div>
-          <img
-            src="/blog/tlou2-santa-barbara/andrew-at-santa-barbara-station.jpg"
+          <Image
+            src={andrewAtSantaBarbaraStation}
             alt="Andrew in front of a Spanish-revival Santa Barbara façade"
             loading="lazy"
+            sizes="(max-width: 760px) 100vw, 480px"
+            widths={[480, 960]}
           />
           <figcaption>Spanish-revival details make the city recognizable before anyone says its name.</figcaption>
         </figure>
@@ -75,10 +90,12 @@ import BaseLayout from "../../../../../layouts/BaseLayout.astro";
 
         <figure class="field-comparison__figure">
           <div class="field-comparison__label">In game / Santa Barbara neighborhood</div>
-          <img
-            src="/blog/tlou2-santa-barbara/overgrown-neighborhood.png"
+          <Image
+            src={overgrownNeighborhood}
             alt="An overgrown Santa Barbara neighborhood with palm trees and abandoned cars in The Last of Us Part II"
             loading="lazy"
+            sizes="(max-width: 760px) 100vw, 480px"
+            widths={[480, 960]}
           />
           <figcaption>The game keeps the palms and low houses, then lets maintenance recede from the frame.</figcaption>
         </figure>
@@ -93,7 +110,7 @@ import BaseLayout from "../../../../../layouts/BaseLayout.astro";
       </p>
 
       <figure class="article__media">
-        <img src="/blog/tlou2-santa-barbara/santa-barbara-map.png" alt="A hand-drawn map labeled City of Santa Barbara in The Last of Us Part II" loading="lazy" />
+        <Image src={santaBarbaraMap} alt="A hand-drawn map labeled City of Santa Barbara in The Last of Us Part II" loading="lazy" sizes="(max-width: 960px) 100vw, 960px" widths={[480, 960, 1440]} />
         <figcaption>The city begins as a route that someone has tried to make legible.</figcaption>
       </figure>
 
@@ -113,7 +130,7 @@ import BaseLayout from "../../../../../layouts/BaseLayout.astro";
       </p>
 
       <figure class="article__media article__media--wide">
-        <img src="/blog/tlou2-santa-barbara/overgrown-neighborhood.png" alt="An overgrown Santa Barbara neighborhood with palm trees, abandoned cars, and houses" loading="lazy" />
+        <Image src={overgrownNeighborhood} alt="An overgrown Santa Barbara neighborhood with palm trees, abandoned cars, and houses" loading="lazy" sizes="(max-width: 960px) 100vw, 960px" widths={[480, 960, 1440]} />
         <figcaption>Palms, cars, and houses remain together, but the routines that separated them are gone.</figcaption>
       </figure>
 
@@ -133,7 +150,7 @@ import BaseLayout from "../../../../../layouts/BaseLayout.astro";
       </p>
 
       <figure class="article__media article__media--wide">
-        <img src="/blog/tlou2-santa-barbara/santa-barbara-coast.png" alt="A sailboat stranded on a Santa Barbara beach beneath cliffs and bright coastal light" loading="lazy" />
+        <Image src={santaBarbaraCoast} alt="A sailboat stranded on a Santa Barbara beach beneath cliffs and bright coastal light" loading="lazy" sizes="(max-width: 960px) 100vw, 960px" widths={[480, 960, 1440]} />
         <figcaption>The horizon offers an escape route, while the beached boat records what happened to one.</figcaption>
       </figure>
 
@@ -229,6 +246,7 @@ import BaseLayout from "../../../../../layouts/BaseLayout.astro";
 
   .field-comparison__figure img {
     width: 100%;
+    height: auto;
     aspect-ratio: 4 / 3;
     border: 1px solid rgba(255, 253, 247, 0.32);
     background: #09110e;

@@ -1,5 +1,8 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
+
+// Update this one path when you add a new resume PDF to public/cv/.
+const resumePdf = "/cv/ResumeMidNov2026.pdf";
 ---
 
 <BaseLayout title="Resume — Andrew Garcia Leopold" description="Resume for Andrew Garcia Leopold.">
@@ -7,9 +10,9 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
     <p class="eyebrow">Resume / current</p>
     <h1>The short <em>version.</em></h1>
     <p>A snapshot of my education, projects, and experience.</p>
-    <a class="button button--solid" href="/cv/ResumeMidNov2026.pdf" target="_blank">Download PDF <span>↗</span></a>
+    <a class="button button--solid" href={resumePdf} target="_blank" rel="noreferrer">Download PDF <span>↗</span></a>
   </section>
   <section class="cv-frame page-shell">
-    <iframe src="/cv/ResumeMidNov2026.pdf" title="Andrew Garcia Leopold Resume"></iframe>
+    <iframe src={resumePdf} title="Andrew Garcia Leopold Resume"></iframe>
   </section>
 </BaseLayout>

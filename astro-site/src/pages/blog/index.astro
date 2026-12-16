@@ -1,5 +1,8 @@
 ---
+import { Image } from "astro:assets";
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import mesaBluffPark from "../../assets/blog/tlou2-santa-barbara/mesa-bluff-park.png";
+import recyclingBinsWide from "../../assets/blog/tlou2-waste/recycling-bins-wide.png";
 
 const posts = [
   {
@@ -7,14 +10,14 @@ const posts = [
     title: "Santa Barbara, after the map ends",
     description: "A visual walk through The Last of Us Part II's final coast: place names, abandoned neighborhoods, and the uneasy beauty of arrival.",
     href: "/blog/2026/08/the-last-of-us-2-santa-barbara/",
-    image: { src: "/blog/tlou2-santa-barbara/mesa-bluff-park-preview.webp", width: 800, height: 450 },
+    image: mesaBluffPark,
   },
   {
     date: "August 2, 2026",
     title: "The Last of Us Part II and the life of a trash bin",
     description: "What a few quiet bins reveal about infrastructure, care, and the waste systems we only notice when they stop working.",
     href: "/blog/2026/08/the-last-of-us-2-trash-bins/",
-    image: { src: "/blog/tlou2-waste/recycling-bins-preview.webp", width: 800, height: 450 },
+    image: recyclingBinsWide,
   },
 ];
 ---
@@ -33,7 +36,7 @@ const posts = [
           <p>{post.description}</p>
         </div>
         <span class="writing-entry__media">
-          <img {...post.image} alt="" loading={index === 0 ? "eager" : "lazy"} decoding="async" />
+          <Image src={post.image} alt="" width={800} height={450} fit="cover" loading={index === 0 ? "eager" : "lazy"} />
           <span class="writing-entry__arrow" aria-hidden="true">↗</span>
         </span>
       </a>

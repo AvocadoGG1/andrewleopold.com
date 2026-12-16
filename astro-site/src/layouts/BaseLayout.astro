@@ -1,18 +1,31 @@
 ---
 import "../styles/global.css";
+import type { ImageMetadata } from "astro";
+import { getImage } from "astro:assets";
 import { ClientRouter } from "astro:transitions";
 import MusicPlayer from "../components/MusicPlayer.astro";
 
 interface Props {
   title?: string;
   description?: string;
+  /** Social preview image; when given, links share as a large image card. */
+  image?: ImageMetadata;
+  type?: "website" | "article";
 }
 
 const {
   title = "Andrew Garcia Leopold — Computer Science student",
   description =
     "Andrew Garcia Leopold is a CSUN Computer Science student building useful systems at the intersection of software and sustainability.",
+  image,
+  type = "website",
 } = Astro.props;
+
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
+const ogImagePath = image
+  ? (await getImage({ src: image, width: 1200, format: "jpeg" })).src
+  : "/images/homeImage.png";
+const ogImageUrl = new URL(ogImagePath, Astro.site);
 
 const currentPath = Astro.url.pathname;
 const navItems = [
@@ -27,20 +40,29 @@ const navItems = [
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta property="og:site_name" content="Andrew Garcia Leopold" />
+    <meta property="og:type" content={type} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta name="twitter:card" content={image ? "summary_large_image" : "summary"} />
     <link rel="icon" type="image/png" href="/images/AGLfavicon.png" />
     <title>{title}</title>
     <!-- Swap pages in place so the music player keeps playing between pages. -->
     <ClientRouter />
     <slot name="head" />
   </head>
-  <body>
+  <body id="top">
     <div class="site-grain" aria-hidden="true"></div>
     <header class="site-header">
       <a class="wordmark" href="/" aria-label="Andrew Garcia Leopold home">
         <span class="wordmark-mark">
-          <img class="wordmark-logo" src="/images/homeImage.png" alt="" />
+          <img class="wordmark-logo" src="/images/homeImage.png" alt="" width="518" height="600" />
         </span>
         <span class="wordmark-name">Andrew Garcia Leopold</span>
       </a>
