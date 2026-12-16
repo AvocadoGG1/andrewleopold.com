@@ -19,13 +19,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - name: Type-check
-        working-directory: astro-site
-        run: npm ci && npm run check
-      - name: Install, build, and upload
+      - name: Install, type-check, build, and upload
         uses: withastro/action@v6
         with:
           path: astro-site
+          build-cmd: npm run check && npm run build
 
   deploy:
     needs: build
