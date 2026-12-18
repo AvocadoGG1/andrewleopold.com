@@ -19,8 +19,8 @@ const lime = "#d9ff61";
 const coral = "#ff765f";
 const sky = "#98d9e9";
 const violet = "#bca9ef";
-const mono = "'DM Mono', 'Courier New', monospace";
-const display = "Fraunces, Georgia, serif";
+const mono = "var(--mono)";
+const display = "var(--display)";
 
 // SignSpeak: 21 MediaPipe hand landmarks for an open "hello" hand.
 const hand: [number, number][] = [
@@ -66,7 +66,7 @@ const pts = (list: [number, number][]) => list.map(([x, y]) => `${x},${y}`).join
   <rect width="660" height="400" fill={`url(#dots-${slug})`} />
 
   {slug === "csub-procurement-assistant" && (
-    <g font-family={mono}>
+    <g style={`font-family: ${mono}`}>
       <g transform="translate(26 20)">
       {/* Chat window */}
       <rect x="66" y="46" width="380" height="304" fill={ink} />
@@ -121,7 +121,7 @@ const pts = (list: [number, number][]) => list.map(([x, y]) => `${x},${y}`).join
   )}
 
   {slug === "signspeak" && (
-    <g font-family={mono}>
+    <g style={`font-family: ${mono}`}>
       <g transform="translate(30 22)">
       {/* Camera feed */}
       <rect x="68" y="48" width="350" height="300" fill={ink} opacity="0.35" />
@@ -156,7 +156,7 @@ const pts = (list: [number, number][]) => list.map(([x, y]) => `${x},${y}`).join
       <rect x="456" y="78" width="160" height="186" fill={ink} />
       <rect x="448" y="70" width="160" height="186" fill={bright} stroke={ink} stroke-width="2.5" />
       <text x="462" y="94" font-size="10" fill={inkSoft} letter-spacing="1.2">TRANSLATION</text>
-      <text x="462" y="146" font-size="40" fill={ink} font-family={display} font-weight="650" letter-spacing="-1.5">Hello</text>
+      <text x="462" y="146" font-size="40" fill={ink} style={`font-family: ${display}`} font-weight="650" letter-spacing="-1.5">Hello</text>
       <g fill={coral} stroke={ink} stroke-width="1.5">
         <rect x="464" y="196" width="8" height="22" />
         <rect x="477" y="186" width="8" height="42" />
@@ -177,7 +177,7 @@ const pts = (list: [number, number][]) => list.map(([x, y]) => `${x},${y}`).join
   )}
 
   {slug === "thrifttinder" && (
-    <g font-family={mono}>
+    <g style={`font-family: ${mono}`}>
       {/* Stack behind */}
       <g transform="rotate(-9 250 190)">
         <rect x="145" y="50" width="210" height="270" fill={violet} stroke={ink} stroke-width="2.5" />
@@ -252,7 +252,7 @@ const pts = (list: [number, number][]) => list.map(([x, y]) => `${x},${y}`).join
   )}
 
   {slug === "inventoryiq" && (
-    <g font-family={mono}>
+    <g style={`font-family: ${mono}`}>
       <rect x="56" y="48" width="564" height="314" fill={ink} />
       <rect x="48" y="40" width="564" height="314" fill={bright} stroke={ink} stroke-width="2.5" />
       <rect x="48" y="40" width="564" height="34" fill={ink} />
@@ -321,7 +321,7 @@ const pts = (list: [number, number][]) => list.map(([x, y]) => `${x},${y}`).join
   )}
 
   {slug === "better-food-pantry" && (
-    <g font-family={mono}>
+    <g style={`font-family: ${mono}`}>
       {/* Wi-Fi scale with a donated can */}
       <g fill="none" stroke={ink} stroke-width="2.5" stroke-linecap="round">
         <path d="M262 112 a14 14 0 0 1 20 0" />
@@ -392,7 +392,7 @@ const pts = (list: [number, number][]) => list.map(([x, y]) => `${x},${y}`).join
   )}
 
   {slug === "parkii" && (
-    <g font-family={mono}>
+    <g style={`font-family: ${mono}`}>
       {/* Street camera view */}
       <rect x="72" y="78" width="336" height="268" fill={ink} />
       <rect x="64" y="70" width="336" height="268" fill="#24392f" stroke={ink} stroke-width="2.5" />

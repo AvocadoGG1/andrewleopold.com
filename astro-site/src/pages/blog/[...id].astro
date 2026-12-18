@@ -1,0 +1,102 @@
+---
+import { render } from "astro:content";
+import Figure from "../../components/blog/Figure.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { formatDate, getPosts, isoDate, postUrl } from "../../lib/posts";
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post, index) => ({
+    params: { id: post.id },
+    props: { post, newer: posts[index - 1], older: posts[index + 1] },
+  }));
+}
+
+const { post, newer, older } = Astro.props;
+const { title, heading, headingEmphasis, description, lede, topic, date, cover, coverAlt, coverCaption } = post.data;
+const { Content } = await render(post);
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  headline: title,
+  description,
+  datePublished: isoDate(date),
+  url: new URL(postUrl(post), Astro.site).href,
+  author: { "@type": "Person", name: "Andrew Garcia Leopold", url: new URL("/", Astro.site).href },
+};
+---
+
+<BaseLayout
+  type="article"
+  image={cover}
+  imageAlt={coverAlt}
+  publishedTime={date}
+  jsonLd={jsonLd}
+  title={`${title} — Andrew Garcia Leopold`}
+  description={description}
+>
+  <article class="article page-shell article--feature">
+    <p class="eyebrow"><time datetime={isoDate(date)}>{formatDate(date)}</time> / {topic}</p>
+    <h1>{heading} <em>{headingEmphasis}</em></h1>
+    <p class="article__lede">{lede}</p>
+    <Figure src={cover} alt={coverAlt} caption={coverCaption} cover />
+    <div class="article__body">
+      <Content />
+    </div>
+    <nav class="post-nav" aria-label="More writing">
+      {newer && (
+        <a class="post-nav__post" href={postUrl(newer)}>
+          <span>Newer post</span>
+          {newer.data.title}
+        </a>
+      )}
+      {older && (
+        <a class="post-nav__post" href={postUrl(older)}>
+          <span>Older post</span>
+          {older.data.title}
+        </a>
+      )}
+      <a class="text-link" href="/blog/">All writing</a>
+    </nav>
+  </article>
+</BaseLayout>
+
+<style>
+  .post-nav {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    gap: 1.25rem;
+    margin-top: 5rem;
+    border-top: 1px solid var(--line);
+    padding-top: 2rem;
+  }
+
+  .post-nav__post {
+    padding: 1.25rem;
+    border: 1px solid var(--ink);
+    background: var(--paper-bright);
+    font-family: var(--display);
+    font-size: 1.35rem;
+    line-height: 1.2;
+  }
+
+  .post-nav__post:hover {
+    background: var(--lime);
+  }
+
+  .post-nav__post span {
+    display: block;
+    margin-bottom: 0.6rem;
+    color: var(--ink-soft);
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .post-nav .text-link {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+</style>

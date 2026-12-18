@@ -9,7 +9,13 @@ npm install --prefix astro-site
 npm run dev
 ```
 
+To open the dev server from a phone, run `npm run dev:lan` instead. It exposes the server to everyone on your network, so use it only on networks you trust.
+
 The Astro site lives in `astro-site/`. Pushing to `main` builds and deploys it to GitHub Pages via `.github/workflows/deploy.yml`; no build output is committed. `npm run build` writes a local build to `astro-site/dist/`.
+
+## Writing
+
+Each post is one MDX file under `astro-site/src/content/blog/`, and its path becomes its URL: `2026/08/my-post.mdx` is published at `/blog/2026/08/my-post/`. The fields at the top of the file (listed in `astro-site/src/content.config.ts`) fill in the writing page, the RSS feed, and link previews.
 
 ## Images and resume
 

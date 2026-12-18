@@ -186,7 +186,7 @@ const sections = await Promise.all(
             </header>
           )}
           <ul class="photos__grid">
-            {photos.map(({ image, alt, eventTitle, previewSrc }) => (
+            {photos.map(({ image, alt, eventTitle, previewSrc }, photoIndex) => (
               <li>
                 <button
                   type="button"
@@ -201,7 +201,9 @@ const sections = await Promise.all(
                     src={image}
                     alt={alt}
                     width={Math.min(image.width, 900)}
-                    loading={sectionIndex === 0 ? "eager" : "lazy"}
+                    widths={[400, 640, 900].filter((width) => width <= image.width)}
+                    sizes="(max-width: 575px) calc(100vw - 32px), (max-width: 847px) 48vw, 380px"
+                    loading={sectionIndex === 0 && photoIndex < 2 ? "eager" : "lazy"}
                   />
                 </button>
               </li>
@@ -557,7 +559,7 @@ const sections = await Promise.all(
   .lightbox__counter {
     margin: 0;
     color: var(--ink-soft);
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     white-space: nowrap;
@@ -639,7 +641,7 @@ const sections = await Promise.all(
     border-top: 1px solid var(--line);
     background: var(--paper-bright);
     color: var(--ink-soft);
-    font-size: 0.82rem;
+    font-size: 0.9rem;
     line-height: 1.55;
   }
 
@@ -681,7 +683,7 @@ const sections = await Promise.all(
 
     .lightbox__caption {
       padding: 0.7rem 0.75rem;
-      font-size: 0.76rem;
+      font-size: 0.85rem;
     }
   }
 

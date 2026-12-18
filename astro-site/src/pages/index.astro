@@ -3,9 +3,20 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import ProjectCard from "../components/ProjectCard.astro";
 import RiveLogo from "../components/RiveLogo.astro";
 import { projects } from "../data/projects";
+
+const person = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: "Andrew Garcia Leopold",
+  url: new URL("/", Astro.site).href,
+  image: new URL("/images/homeImage.png", Astro.site).href,
+  affiliation: { "@type": "CollegeOrUniversity", name: "California State University, Northridge" },
+  sameAs: ["https://github.com/AvocadoGG1"],
+};
 ---
 
 <BaseLayout
+  jsonLd={person}
   title="Andrew Garcia Leopold — Software, AI, and sustainability"
   description="Andrew Garcia Leopold is a CSUN Computer Science student building useful systems at the intersection of software, AI, and sustainability."
 >

@@ -24,6 +24,8 @@ const hasRiveLogo =
 </div>
 
 <script>
+  import { loadRive } from "../lib/rive";
+
   // Runs on every page view (pages are swapped in place); the logo only exists on the home page.
   function setUpRiveLogo() {
     const shell = document.querySelector<HTMLElement>("[data-rive-shell]");
@@ -38,7 +40,7 @@ const hasRiveLogo =
       cleanup();
     }, { once: true });
 
-    import("@rive-app/webgl2")
+    loadRive()
       .then(({ Rive }) => {
         if (gone) return;
         const animation = new Rive({

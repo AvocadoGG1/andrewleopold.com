@@ -23,14 +23,15 @@ const source = animations[`../assets/animations/${slug}.riv`];
     ></canvas>
     <button class="project-animation__control" type="button" data-project-play hidden>
       <span aria-hidden="true" data-play-icon>▶</span>
-      <span data-play-label>Play</span>
-      <span class="project-animation__label"> demo for {title}</span>
+      <span data-play-label aria-live="polite">Play</span>
+      <span class="visually-hidden"> demo for {title}</span>
     </button>
   </>
 )}
 
 <script>
   import type { Rive as RivePlayer } from "@rive-app/webgl2";
+  import { loadRive } from "../lib/rive";
 
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -75,6 +76,14 @@ const source = animations[`../assets/animations/${slug}.riv`];
         icon!.textContent = played ? "↻" : "▶";
       }
 
+      // Only speak up when the visitor asked for the demo; the illustration stays otherwise.
+      function showFailure() {
+        busy = false;
+        if (!manual) return;
+        label!.textContent = "Demo unavailable. Retry";
+        icon!.textContent = "↻";
+      }
+
       async function playScene() {
         if (busy) return;
         if (player) {
@@ -87,7 +96,7 @@ const source = animations[`../assets/animations/${slug}.riv`];
 
         busy = true;
         try {
-          const { Fit, Layout, Rive } = await import("@rive-app/webgl2");
+          const { Fit, Layout, Rive } = await loadRive();
           if (reduceMotion.matches && !manual) {
             busy = false;
             return;
@@ -131,12 +140,12 @@ const source = animations[`../assets/animations/${slug}.riv`];
               }
             },
             onLoadError: () => {
-              busy = false;
               animation.cleanup();
+              showFailure();
             },
           });
         } catch {
-          busy = false;
+          showFailure();
         }
       }
 
@@ -201,7 +210,7 @@ const source = animations[`../assets/animations/${slug}.riv`];
     color: var(--ink);
     cursor: pointer;
     font: inherit;
-    font-size: 0.65rem;
+    font-size: 0.75rem;
   }
 
   .project-animation__control:hover {
@@ -211,14 +220,5 @@ const source = animations[`../assets/animations/${slug}.riv`];
   .project-animation__control:focus-visible {
     outline: 2px solid var(--ink);
     outline-offset: 2px;
-  }
-
-  .project-animation__label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
   }
 </style>
