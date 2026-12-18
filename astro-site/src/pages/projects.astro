@@ -1,17 +1,25 @@
 ---
-const destination = "/#selected-projects";
+import {
+  getProjectsCanonicalUrl,
+  PROJECTS_REDIRECT_DESTINATION,
+  PROJECTS_REDIRECT_TITLE,
+} from "../lib/projectsRedirect";
+
+const canonicalUrl = getProjectsCanonicalUrl(Astro.site);
 ---
 
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta http-equiv="refresh" content={`0;url=${destination}`} />
-    <link rel="canonical" href={destination} />
-    <title>Projects — Andrew Garcia Leopold</title>
+    <meta http-equiv="refresh" content={`0;url=${PROJECTS_REDIRECT_DESTINATION}`} />
+    <link rel="canonical" href={canonicalUrl} />
+    <title>{PROJECTS_REDIRECT_TITLE}</title>
   </head>
   <body>
-    <p>Projects moved to the <a href={destination}>home page</a>.</p>
-    <script>window.location.replace("/#selected-projects");</script>
+    <p>Projects moved to the <a href={PROJECTS_REDIRECT_DESTINATION}>home page</a>.</p>
+    <script is:inline define:vars={{ destination: PROJECTS_REDIRECT_DESTINATION }}>
+      window.location.replace(destination);
+    </script>
   </body>
 </html>

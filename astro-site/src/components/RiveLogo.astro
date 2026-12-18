@@ -1,15 +1,23 @@
 ---
+import { existsSync } from "node:fs";
+import { resolve } from "node:path";
 import LogoMark from "./LogoMark.astro";
+
+const hasRiveLogo =
+  existsSync(new URL("../../public/animations/agl-logo.riv", import.meta.url)) ||
+  existsSync(resolve(process.cwd(), "public/animations/agl-logo.riv"));
 ---
 
 <div class="rive-stage" data-rive-shell>
   <div class="rive-stage__glow" aria-hidden="true"></div>
-  <canvas
-    class="rive-stage__canvas"
-    data-rive-canvas
-    data-rive-src="/animations/agl-logo.riv"
-    aria-label="Animated AGL logo"
-  ></canvas>
+  {hasRiveLogo && (
+    <canvas
+      class="rive-stage__canvas"
+      data-rive-canvas
+      data-rive-src="/animations/agl-logo.riv"
+      aria-label="Animated AGL logo"
+    ></canvas>
+  )}
   <div class="rive-stage__fallback">
     <LogoMark />
   </div>
@@ -30,11 +38,7 @@ import LogoMark from "./LogoMark.astro";
       cleanup();
     }, { once: true });
 
-    fetch(source, { method: "HEAD" })
-      .then((response) => {
-        if (!response.ok) throw new Error("No Rive asset found; using SVG fallback.");
-        return import("@rive-app/webgl2");
-      })
+    import("@rive-app/webgl2")
       .then(({ Rive }) => {
         if (gone) return;
         const animation = new Rive({
@@ -43,10 +47,17 @@ import LogoMark from "./LogoMark.astro";
           autoplay: true,
           stateMachines: "main",
           onLoad: () => {
+            if (gone) {
+              animation.cleanup();
+              return;
+            }
             animation.resizeDrawingSurfaceToCanvas();
             shell.classList.add("is-rive-ready");
           },
-          onLoadError: () => shell.classList.add("is-rive-fallback"),
+          onLoadError: () => {
+            animation.cleanup();
+            shell.classList.add("is-rive-fallback");
+          },
         });
         const resize = () => animation.resizeDrawingSurfaceToCanvas();
         window.addEventListener("resize", resize);

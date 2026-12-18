@@ -490,7 +490,7 @@ h2 {
 }
 
 .project-card:hover .project-card__media img,
-.project-card__media svg {
+.project-card:hover .project-card__media svg {
   transform: scale(1.04);
 }
 
@@ -745,7 +745,7 @@ h2 {
   width: min(1180px, calc(100% - 48px));
   margin: 0 auto;
   border-top: 1px solid var(--line);
-  padding: 1.5rem 0 2rem;
+  padding: 1.5rem 0 calc(clamp(1.75rem, 3vw, 2.5rem) + 3.5rem + env(safe-area-inset-bottom, 0px));
   color: var(--ink-soft);
   font-size: 0.6rem;
   letter-spacing: 0.08em;
@@ -846,15 +846,6 @@ h2 {
 
   .project-card__media {
     aspect-ratio: 1.55;
-  }
-
-  .writing-entry {
-    grid-template-columns: 34px 1fr 28px;
-    gap: 0.65rem;
-  }
-
-  .writing-entry__date {
-    display: none;
   }
 
   .writing-entry__body h2 {

@@ -46,7 +46,7 @@ const tracks = playlistId ? await playlistTracks(playlistId) : [];
     <div class="music__controls">
       <button class="music__round" type="button" data-music-next aria-label="Next song" title="Next song" hidden>⏭</button>
       <button class="music__round" type="button" data-music-expand aria-label="Show music player" title="Show player" hidden>▴</button>
-      <button class="music__toggle" type="button" data-music-toggle aria-pressed="false">
+      <button class="music__toggle" type="button" data-music-toggle>
         <span class="music__icon" aria-hidden="true">♪</span>
         <span data-music-label>Play music</span>
       </button>
@@ -66,6 +66,10 @@ const tracks = playlistId ? await playlistTracks(playlistId) : [];
   type IFrameAPI = {
     createController: (el: HTMLElement, opts: Record<string, unknown>, cb: (c: Controller) => void) => void;
   };
+  type SpotifyWindow = Window & { onSpotifyIframeApiReady?: (api: IFrameAPI) => void };
+
+  const LOAD_TIMEOUT_MS = 10_000;
+  const ERROR_RESET_MS = 4_000;
 
   // This script runs once. The player element is kept across page changes (transition:persist),
   // so the music carries on while visitors move around the site.
@@ -88,15 +92,39 @@ const tracks = playlistId ? await playlistTracks(playlistId) : [];
     let index = 0;
 
     let controller: Controller | null = null;
+    let iframeApi: IFrameAPI | null = null;
     let playing = false;
     let loading = false;
     let advancing = false; // a new song is loading; ignore "ended" signals from the old one
     let playWhenReady = false;
+    let errorResetTimer: number | undefined;
 
     const render = () => {
-      toggle.setAttribute("aria-pressed", String(playing));
       root.classList.toggle("is-playing", playing);
-      label.textContent = !controller ? "Play music" : playing ? "Mute" : "Unmute";
+      label.textContent = !controller ? "Play music" : playing ? "Pause" : "Play";
+      if (controller) {
+        toggle.setAttribute("aria-label", playing ? "Pause music" : "Play music");
+      } else {
+        toggle.removeAttribute("aria-label");
+      }
+    };
+
+    // Minimizing only hides the player (the iframe stays loaded), so music keeps playing.
+    const setMinimized = (minimized: boolean) => {
+      if (minimized) {
+        expand.hidden = false;
+        if (panel.contains(document.activeElement)) expand.focus();
+        root.classList.add("is-minimized");
+        panel.inert = true;
+        panel.setAttribute("aria-hidden", "true");
+      } else {
+        const restoreFocus = document.activeElement === expand;
+        root.classList.remove("is-minimized");
+        panel.inert = false;
+        panel.setAttribute("aria-hidden", "false");
+        if (restoreFocus) (panel.hidden ? toggle : close).focus();
+        expand.hidden = true;
+      }
     };
 
     const playTrack = (i: number) => {
@@ -110,44 +138,96 @@ const tracks = playlistId ? await playlistTracks(playlistId) : [];
     const load = () => {
       if (loading) return;
       loading = true;
+      if (errorResetTimer !== undefined) {
+        window.clearTimeout(errorResetTimer);
+        errorResetTimer = undefined;
+      }
       label.textContent = "Loading…";
+      toggle.removeAttribute("aria-label");
       panel.hidden = false;
-      (window as unknown as { onSpotifyIframeApiReady: (api: IFrameAPI) => void }).onSpotifyIframeApiReady = (api) => {
-        api.createController(
-          embed,
-          { uri: `spotify:track:${queue[index]}`, width: "100%", height: 152, theme: 0 },
-          (c) => {
-            controller = c;
-            playWhenReady = true;
-            // "ready" fires for the first song and again after each loadUri.
-            c.addListener("ready", () => {
-              if (playWhenReady) c.play();
-              playWhenReady = false;
-              next.hidden = false;
-              render();
-            });
-            c.addListener("playback_update", ({ data }) => {
-              playing = !data.isPaused;
-              if (playing && data.position < data.duration - 2000) advancing = false;
-              // When a song finishes, move on to the next one in the shuffled queue.
-              const ended = data.duration > 0 && data.position >= data.duration - 750;
-              if (ended && !advancing) playTrack(index + 1);
-              render();
-            });
-          },
-        );
+      setMinimized(false);
+
+      const win = window as SpotifyWindow;
+      let settled = false;
+      let controllerRequested = false;
+      let script: HTMLScriptElement | null = null;
+
+      const fail = () => {
+        if (settled) return;
+        settled = true;
+        window.clearTimeout(timeoutId);
+        loading = false;
+        script?.remove();
+        delete win.onSpotifyIframeApiReady;
+        if (panel.contains(document.activeElement)) toggle.focus();
+        panel.querySelectorAll("iframe").forEach((frame) => frame.remove());
+        embed.replaceChildren();
+        if (!embed.isConnected) panel.prepend(embed);
+        panel.hidden = true;
+        setMinimized(false);
+        label.textContent = "Spotify unavailable";
+        toggle.removeAttribute("aria-label");
+        errorResetTimer = window.setTimeout(() => {
+          errorResetTimer = undefined;
+          if (!loading && !controller) render();
+        }, ERROR_RESET_MS);
       };
-      const script = document.createElement("script");
+
+      const timeoutId = window.setTimeout(fail, LOAD_TIMEOUT_MS);
+
+      const initController = (api: IFrameAPI) => {
+        if (settled || controllerRequested) return;
+        controllerRequested = true;
+        try {
+          api.createController(
+            embed,
+            { uri: `spotify:track:${queue[index]}`, width: "100%", height: 152, theme: 0 },
+            (c) => {
+              if (settled) return;
+              settled = true;
+              window.clearTimeout(timeoutId);
+              loading = false;
+              controller = c;
+              playWhenReady = true;
+              render();
+              // "ready" fires for the first song and again after each loadUri.
+              c.addListener("ready", () => {
+                if (playWhenReady) c.play();
+                playWhenReady = false;
+                next.hidden = false;
+                render();
+              });
+              c.addListener("playback_update", ({ data }) => {
+                playing = !data.isPaused;
+                if (playing && data.position < data.duration - 2000) advancing = false;
+                // When a song finishes, move on to the next one in the shuffled queue.
+                const ended = data.duration > 0 && data.position >= data.duration - 750;
+                if (ended && !advancing) playTrack(index + 1);
+                render();
+              });
+            },
+          );
+        } catch {
+          fail();
+        }
+      };
+
+      if (iframeApi) {
+        initController(iframeApi);
+        return;
+      }
+
+      win.onSpotifyIframeApiReady = (api) => {
+        iframeApi = api;
+        delete win.onSpotifyIframeApiReady;
+        initController(api);
+      };
+
+      script = document.createElement("script");
       script.src = "https://open.spotify.com/embed/iframe-api/v1";
       script.async = true;
+      script.onerror = () => fail();
       document.head.append(script);
-    };
-
-    // Minimizing only hides the player (the iframe stays loaded), so music keeps playing.
-    const setMinimized = (minimized: boolean) => {
-      root.classList.toggle("is-minimized", minimized);
-      panel.setAttribute("aria-hidden", String(minimized));
-      expand.hidden = !minimized;
     };
 
     toggle.addEventListener("click", () => {

@@ -12,7 +12,75 @@ const resumePdf = "/cv/ResumeMidNov2026.pdf";
     <p>A snapshot of my education, projects, and experience.</p>
     <a class="button button--solid" href={resumePdf} target="_blank" rel="noreferrer">Download PDF <span>↗</span></a>
   </section>
+  <section class="cv-mobile-note page-shell" aria-label="Mobile resume note">
+    <p>
+      Embedded PDF previews are hidden on mobile and touch screens so every page stays readable.
+      Open or download the PDF above to view the full resume.
+    </p>
+  </section>
   <section class="cv-frame page-shell">
-    <iframe src={resumePdf} title="Andrew Garcia Leopold Resume"></iframe>
+    <object
+      class="cv-frame__embed"
+      data={resumePdf}
+      type="application/pdf"
+      title="Andrew Garcia Leopold Resume"
+      aria-label="Andrew Garcia Leopold Resume"
+    >
+      <div class="cv-frame__fallback">
+        <p>Inline PDF preview is unavailable in this browser.</p>
+        <a class="text-link" href={resumePdf} target="_blank" rel="noreferrer">Open resume PDF <span>↗</span></a>
+      </div>
+    </object>
   </section>
 </BaseLayout>
+
+<style>
+  .cv-mobile-note {
+    display: none;
+    margin-bottom: 4.5rem;
+    padding: 1.25rem 1.4rem;
+    border: 1px solid var(--line);
+    background: var(--paper-bright);
+  }
+
+  .cv-mobile-note p {
+    max-width: 52ch;
+    margin: 0;
+    color: var(--ink-soft);
+    font-size: 0.76rem;
+    line-height: 1.8;
+  }
+
+  .cv-frame__embed {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+
+  .cv-frame__fallback {
+    display: grid;
+    place-content: center;
+    justify-items: start;
+    gap: 1rem;
+    height: 100%;
+    padding: 2rem;
+    color: var(--ink-soft);
+    font-size: 0.8rem;
+    line-height: 1.8;
+  }
+
+  .cv-frame__fallback p {
+    margin: 0;
+  }
+
+  @media (max-width: 720px), (hover: none) and (pointer: coarse) {
+    .cv-frame {
+      display: none;
+    }
+
+    .cv-mobile-note {
+      display: block;
+    }
+  }
+</style>

@@ -1,51 +1,124 @@
 ---
-import { Image } from "astro:assets";
+import { getImage, Image } from "astro:assets";
 import type { ImageMetadata } from "astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 
+interface EventInfo {
+  title: string;
+  when: string;
+  where: string;
+  blurb?: string;
+  /** Optional descriptive alt text keyed by filename stem (without extension). */
+  alts?: Record<string, string>;
+}
+
 // Photos live in src/assets/photos/<yyyy-mm-dd-event-slug>/<nn-description>.jpg.
-// Each folder is one event (newest first); add its title and details below.
-const EVENTS: Record<string, { title: string; when: string; where: string; blurb?: string }> = {
+// Each folder is one event (newest first); add its title, details, and optional photo alt text below.
+const EVENTS: Record<string, EventInfo> = {
   "2026-11-20-google-playa-vista": {
     title: "Google, Playa Vista",
     when: "November 2026",
     where: "Los Angeles, CA",
     blurb: "An evening at Google's Spruce Goose hangar campus.",
+    alts: {
+      "01-spruce-goose-hangar": "Inside Google's Spruce Goose hangar campus in Playa Vista with its soaring wooden timber frame",
+      "02-selfie-under-the-beams": "Selfie beneath the towering curved wooden beams of the Spruce Goose hangar",
+      "03-spruce-goose-wire-sculpture": "Wire sculpture of the Spruce Goose suspended from the hangar's wooden ceiling",
+      "04-hangar-stairs": "Wide wooden staircase beside tiered seating inside the Spruce Goose hangar",
+      "05-autonomous-vehicle": "White autonomous vehicle parked outside with its side doors open",
+      "06-inside-the-waymo": "View from the back seat of a Waymo, facing the front headrest",
+      "07-history-lounge": "Floor lettering that reads History Lounge beneath a round emblem with a G",
+      "08-aircraft-wall-art": "Wall art made of layered blue, green, yellow, and red shapes",
+      "09-hughes-movie-posters": "Gold-framed movie posters, including Independence Day, along a dark wall",
+      "10-diorama-room": "Colorful painted alcove with paper plants and a small bench",
+      "11-three-wheeler": "White three-wheeled vehicle with a checkered front fender",
+      "12-suspended-bird-sculptures": "Bird sculptures suspended above blue chairs in the Spruce Goose hangar",
+      "13-spruce-goose-grab-n-go": "Blue exploded-diagram wall and floor lettering at the Spruce Goose Grab 'N Go",
+    },
   },
   "2026-10-23-calhacks": {
     title: "CalHacks",
     when: "October 2026",
     where: "San Francisco, CA",
     blurb: "A weekend of building at the Palace of Fine Arts, including a workshop on multi-agent teams.",
+    alts: {
+      "01-calhacks-sign": "Large light-up Cal Hacks letters in front of a crowded hall",
+      "02-palace-of-fine-arts": "The Palace of Fine Arts rotunda lit up at night across the lagoon",
+      "03-palace-reflection": "The illuminated Palace of Fine Arts reflected in the lagoon at night",
+      "04-rotunda-ceiling": "Looking up at the ornate dome ceiling of the Palace of Fine Arts rotunda",
+      "05-multi-agent-teams-workshop": "Screen reading Building with Multi-Agent Teams at a CalHacks workshop",
+      "06-golden-gate-view": "A Golden Gate Bridge tower rising behind low buildings",
+    },
   },
   "2026-10-19-sose-hackathon": {
     title: "SOSE 2026 Hackathon",
     when: "October 2026",
     where: "Northridge, CA",
     blurb: "Team Haxagon built Better Food Pantry: an ESP32 scale that weighs donations and syncs the pantry's stock.",
+    alts: {
+      "01-team-haxagon": "Five members of Team Haxagon in front of the projected Better Food Pantry app",
+      "02-presenting-how-it-works": "Presenting how Better Food Pantry works during the SOSE 2026 Hackathon demo",
+      "03-haxagon-team-plaque": "Red plaque engraved with Haxagon, SOSE 2026 Hackathon, and the team's first names",
+      "04-scale-sensor-board": "Close-up of the scale's green sensor board on a breadboard",
+    },
   },
   "2026-08-15-piedra-blanca-hike": {
     title: "Piedra Blanca hike",
     when: "August 2026",
     where: "Los Padres National Forest, CA",
     blurb: "Wind-carved sandstone, balanced boulders, a wild beehive tucked into the rock, and the last light on the ridgelines.",
+    alts: {
+      "01-balanced-boulder": "Large rounded boulder sitting on top of a sandstone outcrop",
+      "02-view-from-under-the-overhang": "Looking out across the canyon from beneath a wind-carved sandstone overhang",
+      "03-sandstone-and-ridgelines": "White Piedra Blanca sandstone formations framed against Los Padres mountain ridgelines",
+      "04-wind-carved-caves": "Wind-carved caves and hollows eroded into the sandstone cliffside",
+      "05-stacked-boulders": "Naturally stacked sandstone boulders along the Piedra Blanca trail",
+      "06-rock-on-a-pedestal": "Weathered rock formation perched on a slender sandstone pedestal",
+      "07-hollowed-boulder": "Hollowed-out sandstone boulder sculpted by wind and weather",
+      "08-beehive-in-the-rock": "Wild beehive tucked into a sheltered crevice in the sandstone rock",
+      "09-evening-light-on-the-hills": "Warm evening light illuminating the hills of Los Padres National Forest",
+      "10-last-light": "Last light fading across the mountain ridgelines after the Piedra Blanca hike",
+    },
   },
   "2026-08-05-deloitte-university": {
     title: "Deloitte University",
     when: "August 2026",
     where: "Westlake, TX",
+    alts: {
+      "01-suited-up": "Andrew taking a mirror selfie in a suit",
+      "02-campus-at-sunset": "Walkway at Deloitte University leading toward the setting sun",
+      "03-campus-at-night": "Deloitte University grounds at night with lit paths and trees",
+    },
   },
   "2026-08-03-simi-valley-landfill-tour": {
     title: "Simi Valley Landfill tour",
     when: "August 2026",
     where: "Simi Valley, CA",
     blurb: "Seeing how a working landfill runs, down to the falcon that keeps the gulls away.",
+    alts: {
+      "01-active-landfill-face": "Trucks and heavy equipment working beside exposed waste at the Simi Valley Landfill",
+      "02-landfill-operations": "Trailers and loaders moving waste at the Simi Valley Landfill",
+      "03-falcon-for-bird-control": "Falcon used for bird control, perched inside a vehicle",
+    },
   },
   "2026-07-12-cal-poly-ai-summer-camp": {
     title: "AI Summer Camp at Cal Poly",
     when: "July 2026",
     where: "San Luis Obispo, CA",
     blurb: "A week of AI sessions on campus, sunset hikes in the hills between them, and a train ride home along the coast.",
+    alts: {
+      "01-cal-poly-entrance": "Entrance sign at Cal Poly San Luis Obispo",
+      "02-ai-summer-camp-shirt": "Black T-shirt with a colorful AI Summer Camp logo",
+      "03-lecture-hall-session": "AI Summer Camp lecture session inside a Cal Poly hall",
+      "04-sunset-hike-selfie": "Andrew's selfie on a hill with the sun setting in the background",
+      "05-san-luis-obispo-sunset": "Golden sunset over the San Luis Obispo hills and valley",
+      "06-hills-above-campus": "Grassy hills rising above the Cal Poly campus in San Luis Obispo",
+      "07-geodesic-sculpture": "Andrew's selfie beneath a geodesic dome frame",
+      "08-architecture-graveyard": "Andrew's selfie beside a curved concrete structure at the architecture graveyard",
+      "09-train-home-along-the-gaviota-coast": "Bluffs and ocean along the Gaviota Coast, seen from the train",
+      "10-train-past-the-river-mouth": "Sandy river mouth meeting the ocean, seen from the train",
+      "11-boat-off-the-coast": "Boat offshore along the California coast seen from the train home",
+    },
   },
 };
 
@@ -55,6 +128,8 @@ const imageFiles = import.meta.glob<ImageMetadata>("../assets/photos/**/*.{avif,
 });
 
 const label = (slug: string) => slug.replace(/^\d+-/, "").replaceAll(/[-_]+/g, " ");
+const sentenceCase = (text: string) => (text ? text.charAt(0).toUpperCase() + text.slice(1) : text);
+
 const groups = new Map<string, { path: string; image: ImageMetadata }[]>();
 for (const [path, image] of Object.entries(imageFiles)) {
   const parts = path.split("/");
@@ -62,13 +137,37 @@ for (const [path, image] of Object.entries(imageFiles)) {
   if (!groups.has(folder)) groups.set(folder, []);
   groups.get(folder)!.push({ path, image });
 }
-const sections = [...groups.entries()]
-  .toSorted(([a], [b]) => b.localeCompare(a))
-  .map(([folder, photos]) => ({
-    folder,
-    info: EVENTS[folder] ?? (folder ? { title: label(folder.replace(/^\d{4}-\d{2}-(\d{2}-)?/, "")), when: "", where: "" } : null),
-    photos: photos.toSorted((a, b) => a.path.localeCompare(b.path)),
-  }));
+
+const sections = await Promise.all(
+  [...groups.entries()]
+    .toSorted(([a], [b]) => b.localeCompare(a))
+    .map(async ([folder, photos]) => {
+      const info: EventInfo | null =
+        EVENTS[folder] ??
+        (folder
+          ? { title: sentenceCase(label(folder.replace(/^\d{4}-\d{2}-(\d{2}-)?/, ""))), when: "", where: "" }
+          : null);
+      const sortedPhotos = photos.toSorted((a, b) => a.path.localeCompare(b.path));
+      const items = await Promise.all(
+        sortedPhotos.map(async ({ path, image }) => {
+          const stem = path.slice(path.lastIndexOf("/") + 1, path.lastIndexOf("."));
+          const alt = info?.alts?.[stem] ?? (sentenceCase(label(stem)) || "Photo");
+          const preview = await getImage({
+            src: image,
+            width: Math.min(image.width, 1600),
+            format: "webp",
+          });
+          return {
+            image,
+            alt,
+            eventTitle: info?.title ?? "",
+            previewSrc: preview.src,
+          };
+        }),
+      );
+      return { folder, info, photos: items };
+    }),
+);
 ---
 
 <BaseLayout title="Photos — Andrew Garcia Leopold" description="Photos from events, hackathons, and trips by Andrew Garcia Leopold.">
@@ -87,16 +186,26 @@ const sections = [...groups.entries()]
             </header>
           )}
           <ul class="photos__grid">
-            {photos.map(({ path, image }) => {
-              const description = label(path.slice(path.lastIndexOf("/") + 1, path.lastIndexOf(".")));
-              return (
-                <li>
-                  <a href={image.src}>
-                    <Image src={image} alt={description} width={Math.min(image.width, 900)} loading={sectionIndex === 0 ? "eager" : "lazy"} />
-                  </a>
-                </li>
-              );
-            })}
+            {photos.map(({ image, alt, eventTitle, previewSrc }) => (
+              <li>
+                <button
+                  type="button"
+                  class="photo-trigger"
+                  data-lightbox-trigger
+                  data-src={previewSrc}
+                  data-alt={alt}
+                  data-event={eventTitle}
+                  aria-label={`View photo: ${alt}`}
+                >
+                  <Image
+                    src={image}
+                    alt={alt}
+                    width={Math.min(image.width, 900)}
+                    loading={sectionIndex === 0 ? "eager" : "lazy"}
+                  />
+                </button>
+              </li>
+            ))}
           </ul>
         </section>
       ))
@@ -104,7 +213,175 @@ const sections = [...groups.entries()]
       <p class="photos__empty">No photos yet.</p>
     )}
   </section>
+
+  {sections.length > 0 && (
+    <dialog class="lightbox" data-lightbox aria-label="Photo viewer" aria-describedby="lightbox-caption">
+      <div class="lightbox__frame">
+        <header class="lightbox__bar">
+          <div class="lightbox__meta">
+            <p class="lightbox__event" data-lightbox-event></p>
+            <p class="lightbox__counter" data-lightbox-counter aria-live="polite"></p>
+          </div>
+          <div class="lightbox__actions">
+            <button
+              type="button"
+              class="lightbox__btn"
+              data-lightbox-prev
+              aria-label="Previous photo"
+              title="Previous photo (←)"
+            >
+              ←
+            </button>
+            <button
+              type="button"
+              class="lightbox__btn"
+              data-lightbox-next
+              aria-label="Next photo"
+              title="Next photo (→)"
+            >
+              →
+            </button>
+            <button
+              type="button"
+              class="lightbox__btn lightbox__btn--close"
+              data-lightbox-close
+              aria-label="Close photo viewer"
+              title="Close (Esc)"
+            >
+              ×
+            </button>
+          </div>
+        </header>
+        <figure class="lightbox__figure">
+          <div class="lightbox__stage">
+            <img class="lightbox__img" data-lightbox-img alt="" />
+          </div>
+          <figcaption class="lightbox__caption" id="lightbox-caption" data-lightbox-caption></figcaption>
+        </figure>
+      </div>
+    </dialog>
+  )}
 </BaseLayout>
+
+<script>
+  let lightboxController: AbortController | null = null;
+
+  function teardownLightbox() {
+    lightboxController?.abort();
+    lightboxController = null;
+    const openDialog = document.querySelector<HTMLDialogElement>("[data-lightbox][open]");
+    if (openDialog) openDialog.close();
+  }
+
+  function initLightbox() {
+    teardownLightbox();
+
+    const dialog = document.querySelector<HTMLDialogElement>("[data-lightbox]");
+    if (!dialog) return;
+
+    const triggers = [...document.querySelectorAll<HTMLButtonElement>("[data-lightbox-trigger]")];
+    if (!triggers.length) return;
+
+    const img = dialog.querySelector<HTMLImageElement>("[data-lightbox-img]");
+    const eventEl = dialog.querySelector<HTMLElement>("[data-lightbox-event]");
+    const counterEl = dialog.querySelector<HTMLElement>("[data-lightbox-counter]");
+    const captionEl = dialog.querySelector<HTMLElement>("[data-lightbox-caption]");
+    const prevBtn = dialog.querySelector<HTMLButtonElement>("[data-lightbox-prev]");
+    const nextBtn = dialog.querySelector<HTMLButtonElement>("[data-lightbox-next]");
+    const closeBtn = dialog.querySelector<HTMLButtonElement>("[data-lightbox-close]");
+    if (!img || !eventEl || !counterEl || !captionEl || !prevBtn || !nextBtn || !closeBtn) return;
+
+    lightboxController = new AbortController();
+    const { signal } = lightboxController;
+
+    let currentIndex = 0;
+    let opener: HTMLButtonElement | null = null;
+
+    const hasMultiple = triggers.length > 1;
+    prevBtn.hidden = !hasMultiple;
+    nextBtn.hidden = !hasMultiple;
+
+    const show = (index: number) => {
+      currentIndex = (index + triggers.length) % triggers.length;
+      const trigger = triggers[currentIndex];
+      if (!trigger) return;
+
+      const src = trigger.dataset.src ?? "";
+      const alt = trigger.dataset.alt ?? "";
+      const eventTitle = trigger.dataset.event ?? "";
+
+      img.src = src;
+      img.alt = alt;
+      eventEl.textContent = eventTitle;
+      eventEl.hidden = !eventTitle;
+      captionEl.textContent = alt;
+      counterEl.textContent = `${currentIndex + 1} / ${triggers.length}`;
+      dialog.setAttribute("aria-label", eventTitle ? `${eventTitle} — Photo viewer` : "Photo viewer");
+
+      if (hasMultiple) {
+        for (const offset of [-1, 1]) {
+          const neighbor = triggers[(currentIndex + offset + triggers.length) % triggers.length];
+          const neighborSrc = neighbor?.dataset.src;
+          if (neighborSrc) {
+            const preload = new Image();
+            preload.src = neighborSrc;
+          }
+        }
+      }
+    };
+
+    const openAt = (index: number, trigger: HTMLButtonElement) => {
+      opener = trigger;
+      show(index);
+      if (!dialog.open) dialog.showModal();
+      closeBtn.focus();
+    };
+
+    triggers.forEach((trigger, index) => {
+      trigger.addEventListener("click", () => openAt(index, trigger), { signal });
+    });
+
+    prevBtn.addEventListener("click", () => show(currentIndex - 1), { signal });
+    nextBtn.addEventListener("click", () => show(currentIndex + 1), { signal });
+    closeBtn.addEventListener("click", () => dialog.close(), { signal });
+
+    // Clicking the backdrop targets the <dialog> itself (its inner frame covers 100% of the card).
+    dialog.addEventListener(
+      "click",
+      (event) => {
+        if (event.target === dialog) dialog.close();
+      },
+      { signal },
+    );
+
+    dialog.addEventListener(
+      "close",
+      () => {
+        opener?.focus();
+        opener = null;
+      },
+      { signal },
+    );
+
+    document.addEventListener(
+      "keydown",
+      (event) => {
+        if (!dialog.open) return;
+        if (event.key === "ArrowLeft" && hasMultiple) {
+          event.preventDefault();
+          show(currentIndex - 1);
+        } else if (event.key === "ArrowRight" && hasMultiple) {
+          event.preventDefault();
+          show(currentIndex + 1);
+        }
+      },
+      { signal },
+    );
+  }
+
+  document.addEventListener("astro:before-swap", teardownLightbox);
+  document.addEventListener("astro:page-load", initLightbox);
+</script>
 
 <style>
   .photos {
@@ -174,28 +451,253 @@ const sections = [...groups.entries()]
     margin-bottom: clamp(0.75rem, 2vw, 1.25rem);
   }
 
-  .photos__grid a {
+  .photo-trigger {
     display: block;
+    width: 100%;
+    padding: 0;
     overflow: hidden;
     border: 1px solid var(--ink);
     border-radius: 6px;
     background: var(--paper-bright);
+    cursor: zoom-in;
   }
 
-  .photos__grid img {
+  .photo-trigger:focus-visible {
+    outline: 2px solid var(--ink-soft);
+    outline-offset: 3px;
+  }
+
+  .photo-trigger img {
     display: block;
     width: 100%;
     height: auto;
     transition: transform 400ms ease;
   }
 
-  .photos__grid a:is(:hover, :focus-visible) img {
+  .photo-trigger:is(:hover, :focus-visible) img {
     transform: scale(1.03);
   }
 
+  :global(html:has(dialog.lightbox[open])) {
+    overflow: hidden;
+  }
+
+  .lightbox {
+    width: min(1040px, calc(100vw - 2rem));
+    max-width: none;
+    max-height: calc(100vh - 2rem);
+    max-height: calc(100dvh - 2rem);
+    margin: auto;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--ink);
+    overflow: visible;
+  }
+
+  .lightbox[open] {
+    display: block;
+    animation: lightbox-in 180ms ease both;
+  }
+
+  .lightbox::backdrop {
+    background: rgba(19, 35, 29, 0.76);
+    backdrop-filter: blur(4px);
+  }
+
+  .lightbox[open]::backdrop {
+    animation: lightbox-fade 180ms ease both;
+  }
+
+  .lightbox__frame {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    max-height: calc(100vh - 2rem);
+    max-height: calc(100dvh - 2rem);
+    border: 1px solid var(--ink);
+    border-radius: 8px;
+    background: var(--paper-bright);
+    box-shadow: 0 24px 64px rgba(19, 35, 29, 0.34);
+    overflow: hidden;
+  }
+
+  .lightbox__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--line);
+    background: var(--paper-bright);
+  }
+
+  .lightbox__meta {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.9rem;
+    min-width: 0;
+  }
+
+  .lightbox__event {
+    margin: 0;
+    font-family: var(--display);
+    font-size: clamp(1rem, 2.2vw, 1.3rem);
+    font-weight: 500;
+    letter-spacing: -0.025em;
+    line-height: 1.2;
+    color: var(--ink);
+  }
+
+  .lightbox__event[hidden] {
+    display: none;
+  }
+
+  .lightbox__counter {
+    margin: 0;
+    color: var(--ink-soft);
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .lightbox__actions {
+    display: flex;
+    align-items: center;
+    flex: 0 0 auto;
+    gap: 0.4rem;
+  }
+
+  .lightbox__btn {
+    display: grid;
+    place-items: center;
+    width: 2.35rem;
+    height: 2.35rem;
+    padding: 0;
+    border: 1px solid var(--ink);
+    border-radius: 4px;
+    background: var(--paper-bright);
+    color: var(--ink);
+    font: inherit;
+    font-size: 1rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: background 150ms ease, color 150ms ease;
+  }
+
+  .lightbox__btn--close {
+    font-size: 1.25rem;
+  }
+
+  .lightbox__btn[hidden] {
+    display: none;
+  }
+
+  .lightbox__btn:hover {
+    background: var(--ink);
+    color: var(--paper-bright);
+  }
+
+  .lightbox__btn:focus-visible {
+    outline: 2px solid var(--ink-soft);
+    outline-offset: 2px;
+  }
+
+  .lightbox__figure {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    min-height: 0;
+    margin: 0;
+  }
+
+  .lightbox__stage {
+    display: grid;
+    place-items: center;
+    min-height: 0;
+    padding: clamp(0.75rem, 2vw, 1.25rem);
+    background: var(--paper);
+    overflow: hidden;
+  }
+
+  .lightbox__img {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: calc(100vh - 12.5rem);
+    max-height: calc(100dvh - 12.5rem);
+    object-fit: contain;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: var(--paper-bright);
+  }
+
+  .lightbox__caption {
+    padding: 0.85rem 1rem;
+    border-top: 1px solid var(--line);
+    background: var(--paper-bright);
+    color: var(--ink-soft);
+    font-size: 0.82rem;
+    line-height: 1.55;
+  }
+
+  @keyframes lightbox-in {
+    from {
+      opacity: 0;
+      transform: scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes lightbox-fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .lightbox {
+      width: calc(100vw - 1rem);
+      max-height: calc(100vh - 1rem);
+      max-height: calc(100dvh - 1rem);
+    }
+
+    .lightbox__frame {
+      max-height: calc(100vh - 1rem);
+      max-height: calc(100dvh - 1rem);
+    }
+
+    .lightbox__bar {
+      padding: 0.65rem 0.75rem;
+    }
+
+    .lightbox__caption {
+      padding: 0.7rem 0.75rem;
+      font-size: 0.76rem;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
-    .photos__grid img {
+    .photo-trigger img,
+    .lightbox__btn {
       transition: none;
+    }
+
+    .photo-trigger:is(:hover, :focus-visible) img {
+      transform: none;
+    }
+
+    .lightbox[open],
+    .lightbox[open]::backdrop {
+      animation: none;
     }
   }
 </style>
