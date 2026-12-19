@@ -1,0 +1,71 @@
+---
+import { Image } from "astro:assets";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+// A picture of the PDF, so the resume shows in every browser. Embedding the PDF
+// itself makes browsers without an inline PDF viewer download it instead.
+import resumeImage from "../../assets/resume/resume.png";
+
+// When the resume changes, update this path and re-render resume.png (see README).
+const resumePdf = "/resume/ResumeMidNov2026.pdf";
+---
+
+<BaseLayout title="Resume — Andrew Garcia Leopold" description="Resume for Andrew Garcia Leopold.">
+  <section class="subpage-hero page-shell subpage-hero--compact">
+    <p class="eyebrow">Resume / current</p>
+    <h1>The short <em>version.</em></h1>
+    <p>A snapshot of my education, projects, and experience.</p>
+    <div class="resume-actions">
+      <a class="button button--solid" href={resumePdf} target="_blank" rel="noreferrer">Open PDF <span aria-hidden="true">↗</span><span class="visually-hidden">(opens in a new tab)</span></a>
+      <a class="button" href={resumePdf} download="Andrew-Garcia-Leopold-Resume.pdf">Download PDF <span aria-hidden="true">↓</span></a>
+    </div>
+  </section>
+  <section class="resume-sheet page-shell" aria-label="Resume">
+    <Image
+      src={resumeImage}
+      alt="Andrew Garcia Leopold's one-page resume. Open the PDF above for a version with selectable text."
+      widths={[640, 960, 1280, 1870]}
+      sizes="(max-width: 1000px) 94vw, 940px"
+      quality={90}
+      loading="eager"
+    />
+  </section>
+</BaseLayout>
+
+<style>
+  .resume-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .resume-sheet {
+    margin-bottom: 8rem;
+  }
+
+  .resume-sheet img {
+    display: block;
+    width: 100%;
+    max-width: 940px;
+    height: auto;
+    margin-inline: auto;
+    border: 1px solid var(--ink);
+    background: #fff;
+  }
+
+  @media print {
+    .subpage-hero {
+      display: none;
+    }
+
+    .resume-sheet {
+      margin: 0;
+    }
+
+    .resume-sheet img {
+      width: auto;
+      max-width: 100%;
+      max-height: 80vh;
+      border: 0;
+    }
+  }
+</style>

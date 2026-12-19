@@ -19,7 +19,15 @@ Each post is one MDX file under `astro-site/src/content/blog/`, and its path bec
 
 ## Images and resume
 
-Put blog images in `astro-site/src/assets/blog/` and render them with Astro's `<Image>` so they are resized and converted to WebP at build time. Strip GPS metadata before adding photos or blog images. Only files that must keep a fixed URL (favicon, resume PDF) belong in `astro-site/public/`. When you add a new resume PDF, update `resumePdf` in `astro-site/src/pages/cv/index.astro`.
+Put blog images in `astro-site/src/assets/blog/` and render them with Astro's `<Image>` so they are resized and converted to WebP at build time. Strip GPS metadata before adding photos or blog images. Only files that must keep a fixed URL (favicon, resume PDF) belong in `astro-site/public/`.
+
+The resume page (`/resume/`) shows a picture of the PDF, because embedded PDFs download instead of displaying in some browsers. To replace the resume, put the new one-page PDF in `astro-site/public/resume/`, update `resumePdf` in `astro-site/src/pages/resume/index.astro`, and re-render the picture (needs `pip install pymupdf`):
+
+```powershell
+python -c "import pymupdf; pymupdf.open('astro-site/public/resume/NEW.pdf')[0].get_pixmap(dpi=220).save('astro-site/src/assets/resume/resume.png')"
+```
+
+`/cv/` redirects to `/resume/`, and the PDF in `astro-site/public/cv/` is kept only so old direct links still work.
 
 ## Photos
 

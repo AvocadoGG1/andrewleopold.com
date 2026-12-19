@@ -5,6 +5,8 @@ import sitemap from "@astrojs/sitemap";
 export default defineConfig({
   site: "https://andrewleopold.com",
   output: "static",
+  // The resume used to live at /cv/; keep old links working.
+  redirects: { "/cv": "/resume/" },
   // Downloaded from Google at build time and served from this site.
   fonts: [
     {

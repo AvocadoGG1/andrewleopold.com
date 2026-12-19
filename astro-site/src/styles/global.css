@@ -763,14 +763,6 @@ h2 {
   line-height: 0.98;
 }
 
-.cv-frame {
-  height: min(1150px, 132vw);
-  min-height: 720px;
-  margin-bottom: 8rem;
-  border: 1px solid var(--ink);
-  background: var(--paper-bright);
-}
-
 .site-footer {
   display: flex;
   flex-wrap: wrap;
@@ -927,7 +919,6 @@ h2 {
   .site-footer a,
   .project-animation__control,
   .post-nav,
-  .cv-frame,
   .music {
     display: none !important;
   }
