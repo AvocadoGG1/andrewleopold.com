@@ -222,7 +222,7 @@ const sections = await Promise.all(
         <header class="lightbox__bar">
           <div class="lightbox__meta">
             <p class="lightbox__event" data-lightbox-event></p>
-            <p class="lightbox__counter" data-lightbox-counter aria-live="polite"></p>
+            <p class="lightbox__counter" data-lightbox-counter></p>
           </div>
           <div class="lightbox__actions">
             <button
@@ -255,12 +255,14 @@ const sections = await Promise.all(
           </div>
         </header>
         <figure class="lightbox__figure">
-          <div class="lightbox__stage">
+          <div class="lightbox__stage" data-lightbox-stage>
             <img class="lightbox__img" data-lightbox-img alt="" />
+            <p class="lightbox__error" data-lightbox-error hidden>Could not load this photo.</p>
           </div>
           <figcaption class="lightbox__caption" id="lightbox-caption" data-lightbox-caption></figcaption>
         </figure>
       </div>
+      <p class="visually-hidden" data-lightbox-announce aria-live="polite" aria-atomic="true"></p>
     </dialog>
   )}
 </BaseLayout>
@@ -284,19 +286,24 @@ const sections = await Promise.all(
     const triggers = [...document.querySelectorAll<HTMLButtonElement>("[data-lightbox-trigger]")];
     if (!triggers.length) return;
 
+    const stage = dialog.querySelector<HTMLElement>("[data-lightbox-stage]");
     const img = dialog.querySelector<HTMLImageElement>("[data-lightbox-img]");
+    const errorEl = dialog.querySelector<HTMLElement>("[data-lightbox-error]");
     const eventEl = dialog.querySelector<HTMLElement>("[data-lightbox-event]");
     const counterEl = dialog.querySelector<HTMLElement>("[data-lightbox-counter]");
     const captionEl = dialog.querySelector<HTMLElement>("[data-lightbox-caption]");
+    const announceEl = dialog.querySelector<HTMLElement>("[data-lightbox-announce]");
     const prevBtn = dialog.querySelector<HTMLButtonElement>("[data-lightbox-prev]");
     const nextBtn = dialog.querySelector<HTMLButtonElement>("[data-lightbox-next]");
     const closeBtn = dialog.querySelector<HTMLButtonElement>("[data-lightbox-close]");
-    if (!img || !eventEl || !counterEl || !captionEl || !prevBtn || !nextBtn || !closeBtn) return;
+    if (!stage || !img || !errorEl || !eventEl || !counterEl || !captionEl || !announceEl || !prevBtn || !nextBtn || !closeBtn) return;
 
     lightboxController = new AbortController();
     const { signal } = lightboxController;
 
     let currentIndex = 0;
+    let loadSeq = 0;
+    let pointerDownOnBackdrop = false;
     let opener: HTMLButtonElement | null = null;
 
     const hasMultiple = triggers.length > 1;
@@ -308,17 +315,103 @@ const sections = await Promise.all(
       const trigger = triggers[currentIndex];
       if (!trigger) return;
 
+      loadSeq += 1;
+      const seq = loadSeq;
+
       const src = trigger.dataset.src ?? "";
       const alt = trigger.dataset.alt ?? "";
       const eventTitle = trigger.dataset.event ?? "";
+      const thumbImg = trigger.querySelector<HTMLImageElement>("img");
+      const thumbSrc = thumbImg?.currentSrc || thumbImg?.getAttribute("src") || "";
+      const hasLoadedThumb = Boolean(thumbImg?.complete && thumbImg.naturalWidth > 0 && thumbSrc);
 
-      img.src = src;
       img.alt = alt;
       eventEl.textContent = eventTitle;
       eventEl.hidden = !eventTitle;
       captionEl.textContent = alt;
       counterEl.textContent = `${currentIndex + 1} / ${triggers.length}`;
       dialog.setAttribute("aria-label", eventTitle ? `${eventTitle} — Photo viewer` : "Photo viewer");
+      announceEl.textContent = `Photo ${currentIndex + 1} of ${triggers.length}${eventTitle ? `, ${eventTitle}` : ""}${alt ? `: ${alt}` : ""}`;
+
+      const finishWith = (resolvedSrc: string) => {
+        if (signal.aborted || seq !== loadSeq) return;
+        img.hidden = false;
+        if (img.getAttribute("src") !== resolvedSrc) {
+          img.src = resolvedSrc;
+        }
+        errorEl.hidden = true;
+        delete stage.dataset.loading;
+        delete stage.dataset.pending;
+      };
+
+      const showError = () => {
+        if (signal.aborted || seq !== loadSeq) return;
+        img.hidden = true;
+        img.removeAttribute("src");
+        errorEl.hidden = false;
+        delete stage.dataset.loading;
+        delete stage.dataset.pending;
+      };
+
+      const loadCandidate = (candidateSrc: string, onFail: () => void) => {
+        const loader = new Image();
+        let settled = false;
+        const handleLoad = () => {
+          if (settled) return;
+          settled = true;
+          loader.onload = null;
+          loader.onerror = null;
+          if (loader.naturalWidth > 0) finishWith(candidateSrc);
+          else onFail();
+        };
+        const handleError = () => {
+          if (settled) return;
+          settled = true;
+          loader.onload = null;
+          loader.onerror = null;
+          onFail();
+        };
+        loader.onload = handleLoad;
+        loader.onerror = handleError;
+        loader.src = candidateSrc;
+        if (loader.complete && loader.naturalWidth > 0) {
+          handleLoad();
+        }
+        return settled;
+      };
+
+      const tryFallbackThumb = () => {
+        if (signal.aborted || seq !== loadSeq) return;
+        if (!thumbSrc || thumbSrc === src) {
+          showError();
+          return;
+        }
+        if (hasLoadedThumb) {
+          finishWith(thumbSrc);
+          return;
+        }
+        loadCandidate(thumbSrc, showError);
+      };
+
+      errorEl.hidden = true;
+
+      if (src) {
+        const loadedSync = loadCandidate(src, tryFallbackThumb);
+        if (!loadedSync && !signal.aborted && seq === loadSeq) {
+          stage.dataset.loading = "true";
+          if (hasLoadedThumb) {
+            delete stage.dataset.pending;
+            img.hidden = false;
+            if (img.getAttribute("src") !== thumbSrc) {
+              img.src = thumbSrc;
+            }
+          } else {
+            stage.dataset.pending = "true";
+          }
+        }
+      } else {
+        tryFallbackThumb();
+      }
 
       if (hasMultiple) {
         for (const offset of [-1, 1]) {
@@ -348,10 +441,21 @@ const sections = await Promise.all(
     closeBtn.addEventListener("click", () => dialog.close(), { signal });
 
     // Clicking the backdrop targets the <dialog> itself (its inner frame covers 100% of the card).
+    // Require pointerdown on the backdrop too so drag-selecting caption text cannot dismiss the viewer.
+    dialog.addEventListener(
+      "pointerdown",
+      (event) => {
+        pointerDownOnBackdrop = event.target === dialog;
+      },
+      { signal },
+    );
+
     dialog.addEventListener(
       "click",
       (event) => {
-        if (event.target === dialog) dialog.close();
+        const shouldClose = pointerDownOnBackdrop && event.target === dialog;
+        pointerDownOnBackdrop = false;
+        if (shouldClose) dialog.close();
       },
       { signal },
     );
@@ -359,6 +463,11 @@ const sections = await Promise.all(
     dialog.addEventListener(
       "close",
       () => {
+        loadSeq += 1;
+        pointerDownOnBackdrop = false;
+        delete stage.dataset.loading;
+        delete stage.dataset.pending;
+        announceEl.textContent = "";
         opener?.focus();
         opener = null;
       },
@@ -368,17 +477,71 @@ const sections = await Promise.all(
     document.addEventListener(
       "keydown",
       (event) => {
-        if (!dialog.open) return;
-        if (event.key === "ArrowLeft" && hasMultiple) {
+        if (!dialog.open || !hasMultiple) return;
+        if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+        if (event.key === "ArrowLeft") {
           event.preventDefault();
           show(currentIndex - 1);
-        } else if (event.key === "ArrowRight" && hasMultiple) {
+        } else if (event.key === "ArrowRight") {
           event.preventDefault();
           show(currentIndex + 1);
+        } else if (event.key === "Home") {
+          event.preventDefault();
+          show(0);
+        } else if (event.key === "End") {
+          event.preventDefault();
+          show(triggers.length - 1);
         }
       },
       { signal },
     );
+
+    if (hasMultiple) {
+      let touchStartX: number | null = null;
+      let touchStartY: number | null = null;
+
+      stage.addEventListener(
+        "touchstart",
+        (event) => {
+          if (event.touches.length !== 1) {
+            touchStartX = null;
+            touchStartY = null;
+            return;
+          }
+          const touch = event.touches[0];
+          touchStartX = touch.clientX;
+          touchStartY = touch.clientY;
+        },
+        { signal, passive: true },
+      );
+
+      stage.addEventListener(
+        "touchcancel",
+        () => {
+          touchStartX = null;
+          touchStartY = null;
+        },
+        { signal, passive: true },
+      );
+
+      stage.addEventListener(
+        "touchend",
+        (event) => {
+          if (touchStartX === null || touchStartY === null) return;
+          const touch = event.changedTouches[0];
+          if (!touch) return;
+          const dx = touch.clientX - touchStartX;
+          const dy = touch.clientY - touchStartY;
+          touchStartX = null;
+          touchStartY = null;
+
+          if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+            show(dx < 0 ? currentIndex + 1 : currentIndex - 1);
+          }
+        },
+        { signal, passive: true },
+      );
+    }
   }
 
   document.addEventListener("astro:before-swap", teardownLightbox);
@@ -515,6 +678,7 @@ const sections = await Promise.all(
   .lightbox__frame {
     display: grid;
     grid-template-rows: auto minmax(0, 1fr);
+    height: auto;
     max-height: calc(100vh - 2rem);
     max-height: calc(100dvh - 2rem);
     border: 1px solid var(--ink);
@@ -616,11 +780,15 @@ const sections = await Promise.all(
 
   .lightbox__stage {
     display: grid;
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
     place-items: center;
     min-height: 0;
+    height: 100%;
     padding: clamp(0.75rem, 2vw, 1.25rem);
     background: var(--paper);
     overflow: hidden;
+    touch-action: pan-y pinch-zoom;
   }
 
   .lightbox__img {
@@ -628,12 +796,35 @@ const sections = await Promise.all(
     width: auto;
     height: auto;
     max-width: 100%;
-    max-height: calc(100vh - 12.5rem);
-    max-height: calc(100dvh - 12.5rem);
+    max-height: 100%;
+    min-width: 0;
+    min-height: 0;
     object-fit: contain;
     border: 1px solid var(--line);
     border-radius: 4px;
     background: var(--paper-bright);
+    transition: opacity 160ms ease;
+  }
+
+  .lightbox__img[hidden],
+  .lightbox__error[hidden] {
+    display: none;
+  }
+
+  .lightbox__stage[data-loading] .lightbox__img {
+    opacity: 0.72;
+  }
+
+  .lightbox__stage[data-pending] .lightbox__img {
+    opacity: 0;
+  }
+
+  .lightbox__error {
+    margin: 0;
+    padding: 2rem 1rem;
+    color: var(--ink-soft);
+    font-size: 0.9rem;
+    text-align: center;
   }
 
   .lightbox__caption {
@@ -689,7 +880,8 @@ const sections = await Promise.all(
 
   @media (prefers-reduced-motion: reduce) {
     .photo-trigger img,
-    .lightbox__btn {
+    .lightbox__btn,
+    .lightbox__img {
       transition: none;
     }
 

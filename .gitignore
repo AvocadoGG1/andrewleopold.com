@@ -2,7 +2,6 @@
 astro-site/node_modules/
 astro-site/.astro/
 astro-site/dist/
-astro-dist/
 
 # Local tooling
 .playwright-mcp/

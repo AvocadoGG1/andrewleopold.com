@@ -1,8 +1,9 @@
 ---
+import { getImage } from "astro:assets";
 import { render } from "astro:content";
 import Figure from "../../components/blog/Figure.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import { formatDate, getPosts, isoDate, postUrl } from "../../lib/posts";
+import { formatDate, getPosts, isoDate, postPublishedAt, postUrl } from "../../lib/posts";
 
 export async function getStaticPaths() {
   const posts = await getPosts();
@@ -15,14 +16,18 @@ export async function getStaticPaths() {
 const { post, newer, older } = Astro.props;
 const { title, heading, headingEmphasis, description, lede, topic, date, cover, coverAlt, coverCaption } = post.data;
 const { Content } = await render(post);
+const canonicalUrl = new URL(postUrl(post), Astro.site).href;
+const coverImage = await getImage({ src: cover, width: 1200, format: "jpeg" });
 
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "BlogPosting",
   headline: title,
   description,
+  image: new URL(coverImage.src, Astro.site).toString(),
   datePublished: isoDate(date),
-  url: new URL(postUrl(post), Astro.site).href,
+  url: canonicalUrl,
+  mainEntityOfPage: { "@type": "WebPage", "@id": canonicalUrl },
   author: { "@type": "Person", name: "Andrew Garcia Leopold", url: new URL("/", Astro.site).href },
 };
 ---
@@ -31,7 +36,7 @@ const jsonLd = {
   type="article"
   image={cover}
   imageAlt={coverAlt}
-  publishedTime={date}
+  publishedTime={postPublishedAt(post)}
   jsonLd={jsonLd}
   title={`${title} — Andrew Garcia Leopold`}
   description={description}
@@ -83,6 +88,11 @@ const jsonLd = {
 
   .post-nav__post:hover {
     background: var(--lime);
+  }
+
+  .post-nav__post:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 4px;
   }
 
   .post-nav__post span {

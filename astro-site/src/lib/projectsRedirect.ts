@@ -14,6 +14,7 @@ export function buildProjectsRedirectHtml(site?: URL | string): string {
     '<html lang="en">',
     "  <head>",
     '    <meta charset="UTF-8" />',
+    '    <meta name="robots" content="noindex" />',
     `    <meta http-equiv="refresh" content="0;url=${PROJECTS_REDIRECT_DESTINATION}" />`,
     `    <link rel="canonical" href="${canonicalUrl}" />`,
     `    <title>${PROJECTS_REDIRECT_TITLE}</title>`,

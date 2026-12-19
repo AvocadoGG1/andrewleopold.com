@@ -11,14 +11,15 @@ interface Props {
 
 const { slug, title } = Astro.props;
 
-const ink = "#13231d";
-const inkSoft = "#315248";
-const paper = "#f2efe5";
-const bright = "#fffdf7";
-const lime = "#d9ff61";
-const coral = "#ff765f";
-const sky = "#98d9e9";
-const violet = "#bca9ef";
+const ink = "var(--ink, #13231d)";
+const inkSoft = "var(--ink-soft, #315248)";
+const paper = "var(--paper, #f2efe5)";
+const bright = "var(--paper-bright, #fffdf7)";
+const lime = "var(--lime, #d9ff61)";
+const coral = "var(--coral, #ff765f)";
+const coralText = "var(--coral-text, #b8391f)";
+const sky = "var(--sky, #98d9e9)";
+const violet = "var(--violet, #bca9ef)";
 const mono = "var(--mono)";
 const display = "var(--display)";
 
@@ -370,12 +371,12 @@ const pts = (list: [number, number][]) => list.map(([x, y]) => `${x},${y}`).join
                 width="40"
                 height="40"
                 fill={missing ? bright : lime}
-                stroke={missing ? coral : ink}
+                stroke={missing ? coralText : ink}
                 stroke-width={missing ? 2 : 1.5}
                 stroke-dasharray={missing ? "4 3" : undefined}
               />
               {missing ? (
-                <text x={x + 20} y="230" font-size="13" fill={coral}>?</text>
+                <text x={x + 20} y="230" font-size="13" fill={coralText}>?</text>
               ) : (
                 <path d={`M${x + 13} ${226} l5 5 l9 -10`} stroke={ink} stroke-width="2" fill="none" />
               )}

@@ -28,7 +28,6 @@ const at = (r: number, angle: number) => {
     {inner.map((icon) => (
       <g transform={at(68, icon.angle)}>
         <g class="orbit-icon orbit-icon--tool">
-          <title>{icon.label}</title>
           <circle class="orbit-icon__badge" r="12" />
           <image
             href={`/images/orbit/${icon.id}.svg`}
@@ -47,7 +46,6 @@ const at = (r: number, angle: number) => {
     {outer.map((icon) => (
       <g transform={at(96, icon.angle)}>
         <g class="orbit-icon orbit-icon--theme">
-          <title>{icon.label}</title>
           <circle class="orbit-icon__badge" r="12" />
           {icon.id === "leaf" && (
             <g>
@@ -88,7 +86,7 @@ const at = (r: number, angle: number) => {
     width="76"
     height="88"
     preserveAspectRatio="xMidYMid meet"
-    aria-label="Andrew Garcia Leopold logo"
+    aria-hidden="true"
   />
 </svg>
 

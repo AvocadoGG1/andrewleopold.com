@@ -23,9 +23,10 @@ const source = animations[`../assets/animations/${slug}.riv`];
     ></canvas>
     <button class="project-animation__control" type="button" data-project-play hidden>
       <span aria-hidden="true" data-play-icon>▶</span>
-      <span data-play-label aria-live="polite">Play</span>
+      <span data-play-label>Play</span>
       <span class="visually-hidden"> demo for {title}</span>
     </button>
+    <span class="visually-hidden" role="status" aria-live="polite" data-play-status></span>
   </>
 )}
 
@@ -60,8 +61,10 @@ const source = animations[`../assets/animations/${slug}.riv`];
       const button = canvas.parentElement?.querySelector<HTMLButtonElement>("[data-project-play]");
       const label = button?.querySelector("[data-play-label]");
       const icon = button?.querySelector("[data-play-icon]");
+      const status = canvas.parentElement?.querySelector<HTMLElement>("[data-play-status]");
       if (!button || !label || !icon) return;
 
+      const title = canvas.dataset.artboard ?? "project";
       const playback = {
         artboard: canvas.dataset.artboard,
         stateMachines: "Project Demo",
@@ -79,13 +82,15 @@ const source = animations[`../assets/animations/${slug}.riv`];
       // Only speak up when the visitor asked for the demo; the illustration stays otherwise.
       function showFailure() {
         busy = false;
-        if (!manual) return;
+        if (!manual || pageGone.signal.aborted) return;
         label!.textContent = "Demo unavailable. Retry";
         icon!.textContent = "↻";
+        if (status) status.textContent = `Demo unavailable for ${title}. Retry.`;
       }
 
       async function playScene() {
         if (busy) return;
+        if (status) status.textContent = "";
         if (player) {
           player.reset(playback);
           player.resizeDrawingSurfaceToCanvas();
@@ -97,10 +102,25 @@ const source = animations[`../assets/animations/${slug}.riv`];
         busy = true;
         try {
           const { Fit, Layout, Rive } = await loadRive();
+          if (pageGone.signal.aborted) {
+            busy = false;
+            return;
+          }
           if (reduceMotion.matches && !manual) {
             busy = false;
             return;
           }
+
+          let cleanedUp = false;
+          let sizeObserver: ResizeObserver | undefined;
+          let visibility: IntersectionObserver | undefined;
+          const disposeAnimation = () => {
+            if (cleanedUp) return;
+            cleanedUp = true;
+            sizeObserver?.disconnect();
+            visibility?.disconnect();
+            animation.cleanup();
+          };
 
           const animation = new Rive({
             ...playback,
@@ -111,27 +131,22 @@ const source = animations[`../assets/animations/${slug}.riv`];
             shouldDisableRiveListeners: true,
             onLoad: () => {
               busy = false;
-              if (pageGone.signal.aborted) {
-                animation.cleanup();
+              if (pageGone.signal.aborted || cleanedUp) {
+                disposeAnimation();
                 return;
               }
               player = animation;
               const resize = () => animation.resizeDrawingSurfaceToCanvas();
               resize();
-              const sizeObserver = new ResizeObserver(resize);
+              sizeObserver = new ResizeObserver(resize);
               sizeObserver.observe(canvas);
               // The demo ends in a looping idle state; only run it while the card is visible.
-              const visibility = new IntersectionObserver(([entry]) => {
+              visibility = new IntersectionObserver(([entry]) => {
                 if (!canvas.classList.contains("is-ready")) return;
                 if (entry.isIntersecting) animation.play();
                 else animation.pause();
               });
               visibility.observe(canvas);
-              cleanups.push(() => {
-                sizeObserver.disconnect();
-                visibility.disconnect();
-                animation.cleanup();
-              });
               if (manual || !reduceMotion.matches) {
                 canvas.classList.add("is-ready");
                 updateControl(true);
@@ -140,10 +155,11 @@ const source = animations[`../assets/animations/${slug}.riv`];
               }
             },
             onLoadError: () => {
-              animation.cleanup();
+              disposeAnimation();
               showFailure();
             },
           });
+          cleanups.push(disposeAnimation);
         } catch {
           showFailure();
         }

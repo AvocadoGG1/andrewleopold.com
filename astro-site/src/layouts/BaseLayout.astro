@@ -16,17 +16,20 @@ interface Props {
   publishedTime?: Date;
   /** schema.org data for the page. */
   jsonLd?: Record<string, unknown>;
+  /** Exclude the page from search engine indexing (e.g. 404). */
+  noindex?: boolean;
 }
 
 const {
   title = "Andrew Garcia Leopold — Computer Science student",
   description =
-    "Andrew Garcia Leopold is a CSUN Computer Science student building useful systems at the intersection of software and sustainability.",
+    "Andrew Garcia Leopold is a CSUN Computer Science student building useful systems at the intersection of software, AI, and sustainability.",
   image,
-  imageAlt = "Andrew Garcia Leopold's AGL logo",
+  imageAlt,
   type = "website",
   publishedTime,
   jsonLd,
+  noindex = false,
 } = Astro.props;
 
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
@@ -34,6 +37,7 @@ const ogImage = image
   ? await getImage({ src: image, width: 1200, height: Math.round((1200 * image.height) / image.width), format: "jpeg" })
   : { src: "/images/homeImage.png", attributes: { width: 518, height: 600 } };
 const ogImageUrl = new URL(ogImage.src, Astro.site);
+const resolvedImageAlt = imageAlt ?? (!image ? "Andrew Garcia Leopold's AGL logo" : undefined);
 
 const currentPath = Astro.url.pathname;
 const navItems = [
@@ -49,8 +53,9 @@ const navItems = [
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f2efe5" />
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonicalUrl} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonicalUrl} />}
     <link rel="sitemap" href="/sitemap-index.xml" />
     <link rel="alternate" type="application/rss+xml" title="Andrew Garcia Leopold — Writing" href="/rss.xml" />
     <Font cssVariable="--font-mono" preload={[{ weight: 400, style: "normal", subset: "latin" }]} />
@@ -59,15 +64,16 @@ const navItems = [
     <meta property="og:type" content={type} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonicalUrl} />
+    {!noindex && <meta property="og:url" content={canonicalUrl} />}
     <meta property="og:image" content={ogImageUrl} />
     <meta property="og:image:width" content={String(ogImage.attributes.width)} />
     <meta property="og:image:height" content={String(ogImage.attributes.height)} />
-    <meta property="og:image:alt" content={imageAlt} />
+    {resolvedImageAlt && <meta property="og:image:alt" content={resolvedImageAlt} />}
     {publishedTime && <meta property="article:published_time" content={publishedTime.toISOString()} />}
     {type === "article" && <meta property="article:author" content={new URL("/", Astro.site)} />}
     <meta name="twitter:card" content={image ? "summary_large_image" : "summary"} />
     <link rel="icon" type="image/png" href="/images/AGLfavicon.png" />
+    <link rel="apple-touch-icon" href="/images/homeImage.png" />
     <title>{title}</title>
     <!-- Swap pages in place so the music player keeps playing between pages. -->
     <ClientRouter />
@@ -84,7 +90,7 @@ const navItems = [
         </span>
         <span class="wordmark-name">Andrew Garcia Leopold</span>
       </a>
-      <nav class="site-nav" aria-label="Primary navigation">
+      <nav class="site-nav" aria-label="Primary">
         {navItems.map(({ label, href }) => {
           const isCurrent = currentPath === href || currentPath === href.slice(0, -1);
           const isActive = isCurrent || (href !== "/" && currentPath.startsWith(href));
@@ -108,7 +114,7 @@ const navItems = [
 
     <footer class="site-footer">
       <p>Andrew Garcia Leopold - {new Date().getFullYear()}</p>
-      <a href="#top">Back to top ↑</a>
+      <a href="#top">Back to top <span aria-hidden="true">↑</span></a>
     </footer>
     <MusicPlayer />
   </body>

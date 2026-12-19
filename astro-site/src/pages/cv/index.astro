@@ -18,6 +18,12 @@ const resumePdf = "/cv/ResumeMidNov2026.pdf";
       Open or download the PDF above to view the full resume.
     </p>
   </section>
+  <section class="cv-print-note page-shell" aria-label="Print resume note">
+    <p>
+      Inline PDF previews are omitted when printing this page.
+      Download or open the resume PDF directly for the full formatted document.
+    </p>
+  </section>
   <section class="cv-frame page-shell">
     <object
       class="cv-frame__embed"
@@ -35,7 +41,8 @@ const resumePdf = "/cv/ResumeMidNov2026.pdf";
 </BaseLayout>
 
 <style>
-  .cv-mobile-note {
+  .cv-mobile-note,
+  .cv-print-note {
     display: none;
     margin-bottom: 4.5rem;
     padding: 1.25rem 1.4rem;
@@ -43,7 +50,8 @@ const resumePdf = "/cv/ResumeMidNov2026.pdf";
     background: var(--paper-bright);
   }
 
-  .cv-mobile-note p {
+  .cv-mobile-note p,
+  .cv-print-note p {
     max-width: 52ch;
     margin: 0;
     color: var(--ink-soft);
@@ -81,6 +89,19 @@ const resumePdf = "/cv/ResumeMidNov2026.pdf";
 
     .cv-mobile-note {
       display: block;
+    }
+  }
+
+  @media print {
+    .cv-frame,
+    .cv-mobile-note {
+      display: none;
+    }
+
+    .cv-print-note {
+      display: block;
+      margin-bottom: 2rem;
+      background: #fff;
     }
   }
 </style>
