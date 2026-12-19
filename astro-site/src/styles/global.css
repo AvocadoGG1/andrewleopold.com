@@ -10,12 +10,13 @@
   --sky: #98d9e9;
   --violet: #bca9ef;
   --line: rgba(19, 35, 29, 0.18);
-  /* --font-mono and --font-display come from the fonts config in astro.config.mjs. */
+  /* --font-sans, --font-mono and --font-display come from the fonts config in astro.config.mjs. */
+  --sans: var(--font-sans);
   --mono: var(--font-mono);
   --display: var(--font-display);
   color: var(--ink);
   background: var(--paper);
-  font-family: var(--mono);
+  font-family: var(--sans);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
 }
@@ -66,6 +67,22 @@ img {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+/* Body copy is set in the sans; small uppercase labels keep the monospace voice. */
+.eyebrow,
+.wordmark-name,
+.site-nav a,
+.header-socials a,
+.button,
+.text-link,
+.project-card__index,
+.project-card__eyebrow,
+.project-card__cta,
+.tag-row li,
+.writing-entry__date,
+.site-footer {
+  font-family: var(--mono);
 }
 
 .skip-link {

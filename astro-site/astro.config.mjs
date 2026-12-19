@@ -10,6 +10,15 @@ export default defineConfig({
   // Downloaded from Google at build time and served from this site.
   fonts: [
     {
+      name: "Inter",
+      cssVariable: "--font-sans",
+      provider: fontProviders.google(),
+      weights: ["400 600"],
+      styles: ["normal"],
+      subsets: ["latin", "latin-ext"],
+      fallbacks: ["system-ui", "sans-serif"],
+    },
+    {
       name: "DM Mono",
       cssVariable: "--font-mono",
       provider: fontProviders.google(),
