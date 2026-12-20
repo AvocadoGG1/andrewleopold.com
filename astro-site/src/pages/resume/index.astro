@@ -14,15 +14,12 @@ const resumePdf = "/resume/ResumeMidNov2026.pdf";
     <p class="eyebrow">Resume / current</p>
     <h1>The short <em>version.</em></h1>
     <p>A snapshot of my education, projects, and experience.</p>
-    <div class="resume-actions">
-      <a class="button button--solid" href={resumePdf} target="_blank" rel="noreferrer">Open PDF <span aria-hidden="true">↗</span><span class="visually-hidden">(opens in a new tab)</span></a>
-      <a class="button" href={resumePdf} download="Andrew-Garcia-Leopold-Resume.pdf">Download PDF <span aria-hidden="true">↓</span></a>
-    </div>
+    <a class="button button--solid" href={resumePdf} download="Andrew-Garcia-Leopold-Resume.pdf">Download PDF <span aria-hidden="true">↓</span></a>
   </section>
   <section class="resume-sheet page-shell" aria-label="Resume">
     <Image
       src={resumeImage}
-      alt="Andrew Garcia Leopold's one-page resume. Open the PDF above for a version with selectable text."
+      alt="Andrew Garcia Leopold's one-page resume. Download the PDF above for a version with selectable text."
       widths={[640, 960, 1280, 1870]}
       sizes="(max-width: 1000px) 94vw, 940px"
       quality={90}
@@ -32,12 +29,6 @@ const resumePdf = "/resume/ResumeMidNov2026.pdf";
 </BaseLayout>
 
 <style>
-  .resume-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-  }
-
   .resume-sheet {
     margin-bottom: 8rem;
   }
