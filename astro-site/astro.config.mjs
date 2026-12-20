@@ -28,14 +28,13 @@ export default defineConfig({
       fallbacks: ["Courier New", "monospace"],
     },
     {
-      name: "Fraunces",
+      name: "Source Serif 4",
       cssVariable: "--font-display",
       provider: fontProviders.google(),
       weights: ["400 650"],
       styles: ["normal", "italic"],
       subsets: ["latin", "latin-ext"],
       fallbacks: ["Georgia", "serif"],
-      options: { experimental: { variableAxis: { opsz: [["9", "144"]] } } },
     },
   ],
   integrations: [
