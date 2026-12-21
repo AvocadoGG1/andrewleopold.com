@@ -1,29 +1,10 @@
 ---
-import { existsSync } from "node:fs";
-import { resolve } from "node:path";
 import LogoMark from "./LogoMark.astro";
-import RiveLogoClient from "./RiveLogoClient.astro";
-
-const hasRiveLogo =
-  existsSync(new URL("../../public/animations/agl-logo.riv", import.meta.url)) ||
-  existsSync(resolve(process.cwd(), "public/animations/agl-logo.riv"));
 ---
 
-<div class="rive-stage" data-rive-shell>
+<div class="rive-stage">
   <div class="rive-stage__glow" aria-hidden="true"></div>
-  {hasRiveLogo && (
-    <canvas
-      class="rive-stage__canvas"
-      data-rive-canvas
-      data-rive-src="/animations/agl-logo.riv"
-      role="img"
-      aria-label="Animated AGL logo"
-      aria-hidden="true"
-    ></canvas>
-  )}
   <div class="rive-stage__fallback">
     <LogoMark />
   </div>
 </div>
-
-{hasRiveLogo && <RiveLogoClient />}

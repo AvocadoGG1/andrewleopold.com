@@ -1,6 +1,6 @@
 # Andrew Garcia Leopold — portfolio
 
-The portfolio is built with Astro, TypeScript, CSS, and the Rive web runtime, and hosted on GitHub Pages.
+The portfolio is built with Astro, TypeScript, CSS, and inline SVG animations, and hosted on GitHub Pages.
 
 ## Run locally
 
@@ -33,8 +33,6 @@ python -c "import pymupdf; pymupdf.open('astro-site/public/resume/NEW.pdf')[0].g
 
 Put photos in an event folder under `astro-site/src/assets/photos/`, named `yyyy-mm-dd-event-slug/` (for example `2026-10-23-calhacks/`), with files like `01-palace-of-fine-arts.jpg`. Events show newest first; the filename (minus the number) becomes the image description. Add the event title, date, and place to the `EVENTS` list in `astro-site/src/pages/photos.astro`. Strip GPS metadata before adding phone photos or blog images.
 
-## Rive animations
+## Animations
 
-The six project cards use Rive animations whose RML sources live in `astro-site/animations/*/scene.rml` (`better-food-pantry`, `csub-procurement-assistant`, `inventoryiq`, `parkii`, `signspeak`, and `thrifttinder`) and whose compiled `.riv` binaries live in `astro-site/src/assets/animations/*.riv`.
-
-The animated hero logo component is also Rive-ready and has an animated SVG fallback for reduced-motion and offline cases. To activate the optional authored hero logo state machine, export it from Rive Editor as `agl-logo.riv` and place it at `astro-site/public/animations/agl-logo.riv`. The expected state machine name is `main`.
+The hero logo (`astro-site/src/components/LogoMark.astro`) and the six project cards (`astro-site/src/components/ProjectHero.astro`) are hand-built inline SVGs animated with CSS, and automatically pause under `prefers-reduced-motion: reduce`.

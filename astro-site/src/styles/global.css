@@ -395,34 +395,14 @@ h2 em {
   animation: glow 5s infinite ease-in-out;
 }
 
-.rive-stage__canvas,
 .rive-stage__fallback {
   position: absolute;
   z-index: 2;
   inset: 13%;
+  display: grid;
   width: 74%;
   height: 74%;
-}
-
-.rive-stage__canvas {
-  opacity: 0;
-  transition: opacity 350ms ease;
-}
-
-.rive-stage.is-rive-ready .rive-stage__canvas {
-  opacity: 1;
-}
-
-.rive-stage.is-rive-ready .rive-stage__fallback {
-  opacity: 0;
-  pointer-events: none;
-  visibility: hidden;
-}
-
-.rive-stage__fallback {
-  display: grid;
   place-items: center;
-  transition: opacity 350ms ease, visibility 350ms ease;
 }
 
 .logo-mark {
@@ -955,7 +935,6 @@ h2 {
   .site-nav,
   .header-socials,
   .site-footer a,
-  .project-animation__control,
   .post-nav,
   .music {
     display: none !important;
