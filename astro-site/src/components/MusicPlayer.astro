@@ -14,7 +14,11 @@ const tracks = await getPlaylistTracks();
       <button class="music__close" type="button" data-music-close aria-label="Minimize music player" title="Minimize (keeps playing)">–</button>
     </div>
     <div class="music__controls">
-      <button class="music__round" type="button" data-music-next aria-label="Next song" title="Next song" hidden>⏭</button>
+      <button class="music__round" type="button" data-music-next aria-label="Next song" title="Next song" hidden>
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
+          <path d="M3 3.5L10.5 8 3 12.5v-9ZM11.5 3.5H13v9h-1.5v-9Z" />
+        </svg>
+      </button>
       <button
         class="music__round"
         type="button"
@@ -310,8 +314,11 @@ const tracks = await getPlaylistTracks();
   }
 
   .music__round {
-    width: 36px;
-    height: 36px;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
     border: 1px solid var(--ink);
     border-radius: 50%;
     background: var(--paper-bright);
@@ -342,8 +349,8 @@ const tracks = await getPlaylistTracks();
     left: -6px;
     display: grid;
     place-items: center;
-    width: 32px;
-    height: 32px;
+    width: 40px;
+    height: 40px;
     padding: 0;
     border: 1px solid var(--ink);
     border-radius: 50%;

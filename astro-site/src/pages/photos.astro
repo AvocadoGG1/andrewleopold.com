@@ -199,7 +199,7 @@ const sections = await Promise.all(
                 >
                   <Image
                     src={image}
-                    alt={alt}
+                    alt=""
                     width={Math.min(image.width, 900)}
                     widths={[400, 640, 900].filter((width) => width <= image.width)}
                     sizes="(max-width: 575px) calc(100vw - 32px), (max-width: 847px) 48vw, 380px"
@@ -741,8 +741,8 @@ const sections = await Promise.all(
   .lightbox__btn {
     display: grid;
     place-items: center;
-    width: 2.35rem;
-    height: 2.35rem;
+    width: 2.5rem;
+    height: 2.5rem;
     padding: 0;
     border: 1px solid var(--ink);
     border-radius: 4px;

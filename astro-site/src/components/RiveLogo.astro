@@ -2,6 +2,7 @@
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import LogoMark from "./LogoMark.astro";
+import RiveLogoClient from "./RiveLogoClient.astro";
 
 const hasRiveLogo =
   existsSync(new URL("../../public/animations/agl-logo.riv", import.meta.url)) ||
@@ -25,106 +26,4 @@ const hasRiveLogo =
   </div>
 </div>
 
-<script>
-  import { loadRive } from "../lib/rive";
-
-  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-
-  // Runs on every page view (pages are swapped in place); the logo only exists on the home page.
-  function setUpRiveLogo() {
-    const shell = document.querySelector<HTMLElement>("[data-rive-shell]");
-    const canvas = shell?.querySelector<HTMLCanvasElement>("[data-rive-canvas]");
-    const fallback = shell?.querySelector<HTMLElement>(".rive-stage__fallback");
-    const source = canvas?.dataset.riveSrc;
-    if (!shell || !canvas || !source) return;
-
-    const showFallback = () => {
-      shell.classList.remove("is-rive-ready");
-      shell.classList.add("is-rive-fallback");
-      canvas.setAttribute("aria-hidden", "true");
-      fallback?.removeAttribute("aria-hidden");
-    };
-
-    if (reduceMotion.matches) {
-      showFallback();
-      return;
-    }
-
-    const pageGone = new AbortController();
-    let cleanup = () => {};
-    document.addEventListener("astro:before-swap", () => {
-      pageGone.abort();
-      cleanup();
-    }, { once: true });
-
-    loadRive()
-      .then(({ Rive }) => {
-        if (pageGone.signal.aborted) return;
-        if (reduceMotion.matches) {
-          showFallback();
-          return;
-        }
-
-        let cleanedUp = false;
-        let visibility: IntersectionObserver | undefined;
-        const resize = () => animation.resizeDrawingSurfaceToCanvas();
-        const disposeAnimation = () => {
-          if (cleanedUp) return;
-          cleanedUp = true;
-          window.removeEventListener("resize", resize);
-          visibility?.disconnect();
-          animation.cleanup();
-        };
-
-        const animation = new Rive({
-          src: source,
-          canvas,
-          autoplay: true,
-          stateMachines: "main",
-          useOffscreenRenderer: true,
-          onLoad: () => {
-            if (pageGone.signal.aborted || cleanedUp) {
-              disposeAnimation();
-              return;
-            }
-            if (reduceMotion.matches) {
-              disposeAnimation();
-              showFallback();
-              return;
-            }
-            animation.resizeDrawingSurfaceToCanvas();
-            shell.classList.add("is-rive-ready");
-            canvas.removeAttribute("aria-hidden");
-            fallback?.setAttribute("aria-hidden", "true");
-
-            visibility = new IntersectionObserver(([entry]) => {
-              if (!shell.classList.contains("is-rive-ready")) return;
-              if (entry.isIntersecting) animation.play();
-              else animation.pause();
-            });
-            visibility.observe(canvas);
-          },
-          onLoadError: () => {
-            disposeAnimation();
-            if (!pageGone.signal.aborted) showFallback();
-          },
-        });
-
-        if (!cleanedUp) {
-          window.addEventListener("resize", resize);
-        }
-        cleanup = disposeAnimation;
-
-        reduceMotion.addEventListener("change", (event) => {
-          if (!event.matches) return;
-          disposeAnimation();
-          showFallback();
-        }, { signal: pageGone.signal });
-      })
-      .catch(() => {
-        if (!pageGone.signal.aborted) showFallback();
-      });
-  }
-
-  document.addEventListener("astro:page-load", setUpRiveLogo);
-</script>
+{hasRiveLogo && <RiveLogoClient />}

@@ -35,9 +35,9 @@ const {
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
 const ogImage = image
   ? await getImage({ src: image, width: 1200, height: Math.round((1200 * image.height) / image.width), format: "jpeg" })
-  : { src: "/images/homeImage.png", attributes: { width: 518, height: 600 } };
+  : { src: "/images/og-default.png", attributes: { width: 1200, height: 630 } };
 const ogImageUrl = new URL(ogImage.src, Astro.site);
-const resolvedImageAlt = imageAlt ?? (!image ? "Andrew Garcia Leopold's AGL logo" : undefined);
+const resolvedImageAlt = imageAlt ?? (!image ? "Andrew Garcia Leopold — Software, AI, and sustainability" : undefined);
 
 const currentPath = Astro.url.pathname;
 const navItems = [
@@ -72,7 +72,7 @@ const navItems = [
     {resolvedImageAlt && <meta property="og:image:alt" content={resolvedImageAlt} />}
     {publishedTime && <meta property="article:published_time" content={publishedTime.toISOString()} />}
     {type === "article" && <meta property="article:author" content={new URL("/", Astro.site)} />}
-    <meta name="twitter:card" content={image ? "summary_large_image" : "summary"} />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" type="image/png" href="/images/AGLfavicon.png" />
     <link rel="apple-touch-icon" href="/images/homeImage.png" />
     <title>{title}</title>
@@ -114,7 +114,7 @@ const navItems = [
     </main>
 
     <footer class="site-footer">
-      <p>Andrew Garcia Leopold - {new Date().getFullYear()}</p>
+      <p>Andrew Garcia Leopold — {new Date().getFullYear()}</p>
       <a href="#top">Back to top <span aria-hidden="true">↑</span></a>
     </footer>
     <MusicPlayer />
