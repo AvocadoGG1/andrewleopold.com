@@ -78,6 +78,20 @@ const navItems = [
     <title>{title}</title>
     <!-- Swap pages in place so the music player keeps playing between pages. -->
     <ClientRouter />
+    <!-- Restore paused animations before first paint, and after page swaps reset <html>. -->
+    <script is:inline>
+      (() => {
+        let paused = false;
+        try {
+          paused = localStorage.getItem("motion") === "paused";
+        } catch {}
+        const root = document.documentElement;
+        if (paused) root.dataset.motion = "paused";
+        document.addEventListener("astro:before-swap", (event) => {
+          if (root.dataset.motion) event.newDocument.documentElement.dataset.motion = root.dataset.motion;
+        });
+      })();
+    </script>
     {jsonLd && <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd).replaceAll("<", "\\u003c")} />}
     <slot name="head" />
   </head>
