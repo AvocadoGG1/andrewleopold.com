@@ -1,0 +1,95 @@
+---
+// Pauses every looping animation (WCAG 2.2.2). BaseLayout's head script restores the saved
+// choice before paint; the pausing itself is the html[data-motion="paused"] rule in global.css.
+---
+
+<button class="motion-toggle" type="button" data-motion-toggle aria-label="Pause animations" title="Pause animations" hidden>
+  <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true">
+    <path class="motion-toggle__pause" d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z" />
+    <path class="motion-toggle__play" d="M4.5 2.2v11.6L13.5 8z" />
+  </svg>
+</button>
+
+<script>
+  const root = document.documentElement;
+
+  const sync = () => {
+    const label = root.dataset.motion === "paused" ? "Play animations" : "Pause animations";
+    document.querySelectorAll<HTMLButtonElement>("[data-motion-toggle]").forEach((button) => {
+      button.setAttribute("aria-label", label);
+      button.title = label;
+      button.hidden = false;
+    });
+  };
+
+  document.addEventListener("click", (event) => {
+    if (!(event.target instanceof Element) || !event.target.closest("[data-motion-toggle]")) return;
+    const paused = root.dataset.motion !== "paused";
+    if (paused) root.dataset.motion = "paused";
+    else delete root.dataset.motion;
+    try {
+      if (paused) localStorage.setItem("motion", "paused");
+      else localStorage.removeItem("motion");
+    } catch {
+      // Storage is blocked: the choice lasts until the page is reloaded.
+    }
+    sync();
+  });
+
+  document.addEventListener("astro:page-load", sync);
+</script>
+
+<style>
+  /* Sits in the empty corner beside the round logo stage. */
+  .motion-toggle {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid var(--ink);
+    border-radius: 50%;
+    background: var(--paper-bright);
+    color: var(--ink);
+    cursor: pointer;
+    transition: background 160ms ease;
+  }
+
+  .motion-toggle[hidden] {
+    display: none;
+  }
+
+  .motion-toggle:hover {
+    background: var(--lime);
+  }
+
+  .motion-toggle:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
+  }
+
+  .motion-toggle__play,
+  :global(html[data-motion="paused"]) .motion-toggle__pause {
+    display: none;
+  }
+
+  :global(html[data-motion="paused"]) .motion-toggle__play {
+    display: inline;
+  }
+
+  /* Nothing loops under reduced motion, so there is nothing to pause. */
+  @media (prefers-reduced-motion: reduce) {
+    .motion-toggle {
+      display: none;
+    }
+  }
+
+  @media print {
+    .motion-toggle {
+      display: none;
+    }
+  }
+</style>
