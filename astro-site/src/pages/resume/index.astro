@@ -1,47 +1,125 @@
 ---
-import { Image } from "astro:assets";
 import BaseLayout from "../../layouts/BaseLayout.astro";
-// A picture of the PDF, so the resume shows in every browser. Embedding the PDF
-// itself makes browsers without an inline PDF viewer download it instead.
-import resumeImage from "../../assets/resume/resume.png";
+import { education, sections, skills } from "../../data/resume";
 
-// When the resume changes, update this path and re-render resume.png (see README).
+// When the resume changes, update this path and the text in src/data/resume.ts (see README).
 const resumePdf = "/resume/ResumeMidNov2026.pdf";
 ---
 
-<BaseLayout title="Resume — Andrew Garcia Leopold" description="Resume for Andrew Garcia Leopold.">
+<BaseLayout title="Resume — Andrew Garcia Leopold" description="Resume for Andrew Garcia Leopold: education, experience, projects, and leadership.">
   <section class="subpage-hero page-shell subpage-hero--compact">
     <p class="eyebrow">Resume / current</p>
     <h1>The short <em>version.</em></h1>
     <p>A snapshot of my education, projects, and experience.</p>
-    <a class="button button--solid" href={resumePdf} download="Andrew-Garcia-Leopold-Resume.pdf">Download PDF <span aria-hidden="true">↓</span></a>
+    <div class="resume-actions">
+      <a class="button button--solid" href={resumePdf} download="Andrew-Garcia-Leopold-Resume.pdf">Download PDF <span aria-hidden="true">↓</span></a>
+      <a class="text-link" href={resumePdf} target="_blank" rel="noreferrer">Open PDF <span aria-hidden="true">↗</span><span class="visually-hidden">(opens in a new tab)</span></a>
+    </div>
   </section>
-  <section class="resume-sheet page-shell" aria-label="Resume">
-    <Image
-      src={resumeImage}
-      alt="Andrew Garcia Leopold's one-page resume. Download the PDF above for a version with selectable text."
-      widths={[640, 960, 1280, 1870]}
-      sizes="(max-width: 1000px) 94vw, 940px"
-      quality={90}
-      loading="eager"
-      fetchpriority="high"
-    />
-  </section>
+  <div class="page-shell resume">
+    <section class="resume__section" aria-labelledby="resume-education">
+      <h2 id="resume-education">Education</h2>
+      <article class="resume__entry">
+        <div class="resume__head">
+          <h3>{education.school}</h3>
+          <p class="resume__dates">{education.dates}</p>
+        </div>
+        <p class="resume__role">{education.degree}, GPA: {education.gpa}</p>
+        <p><strong>Relevant coursework:</strong> {education.coursework}</p>
+      </article>
+    </section>
+    <section class="resume__section" aria-labelledby="resume-skills">
+      <h2 id="resume-skills">Technical Skills</h2>
+      <div class="resume__entry">
+        {skills.map(({ label, items }) => <p><strong>{label}:</strong> {items}</p>)}
+      </div>
+    </section>
+    {sections.map((section, index) => (
+      <section class="resume__section" aria-labelledby={`resume-section-${index}`}>
+        <h2 id={`resume-section-${index}`}>{section.title}</h2>
+        {section.entries.map(({ title, role, dates, bullets }) => (
+          <article class="resume__entry">
+            <div class="resume__head">
+              <h3>{title}</h3>
+              <p class="resume__dates">{dates}</p>
+            </div>
+            {role && <p class="resume__role">{role}</p>}
+            <ul>{bullets.map((bullet) => <li>{bullet}</li>)}</ul>
+          </article>
+        ))}
+      </section>
+    ))}
+  </div>
 </BaseLayout>
 
 <style>
-  .resume-sheet {
-    margin-bottom: 8rem;
+  .resume-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.5rem;
   }
 
-  .resume-sheet img {
-    display: block;
-    width: 100%;
+  .resume {
     max-width: 940px;
-    height: auto;
-    margin-inline: auto;
-    border: 1px solid var(--ink);
-    background: #fff;
+    margin-bottom: 6rem;
+    line-height: 1.65;
+  }
+
+  .resume__section {
+    padding-block: 2rem;
+    border-top: 1px solid var(--ink);
+  }
+
+  .resume h2 {
+    margin-bottom: 1.25rem;
+    font-size: clamp(1.6rem, 3vw, 2.1rem);
+    line-height: 1.15;
+  }
+
+  .resume__entry + .resume__entry {
+    margin-top: 1.75rem;
+  }
+
+  .resume__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.15rem 1.5rem;
+  }
+
+  .resume h3 {
+    margin: 0;
+    font-family: var(--sans);
+    font-size: 1.05rem;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+
+  .resume p {
+    margin-bottom: 0.35rem;
+  }
+
+  .resume .resume__dates {
+    margin: 0;
+    color: var(--ink-soft);
+    font-family: var(--mono);
+    font-size: 0.8rem;
+  }
+
+  .resume__role {
+    color: var(--ink-soft);
+    font-style: italic;
+  }
+
+  .resume ul {
+    margin: 0.5rem 0 0;
+    padding-left: 1.2rem;
+  }
+
+  .resume li + li {
+    margin-top: 0.4rem;
   }
 
   @media print {
@@ -49,15 +127,18 @@ const resumePdf = "/resume/ResumeMidNov2026.pdf";
       display: none;
     }
 
-    .resume-sheet {
+    .resume {
       margin: 0;
+      font-size: 0.8rem;
+      line-height: 1.4;
     }
 
-    .resume-sheet img {
-      width: auto;
-      max-width: 100%;
-      max-height: 80vh;
-      border: 0;
+    .resume__section {
+      padding-block: 0.75rem;
+    }
+
+    .resume__entry {
+      break-inside: avoid;
     }
   }
 </style>

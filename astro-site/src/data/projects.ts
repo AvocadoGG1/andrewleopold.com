@@ -56,7 +56,7 @@ export const projects: Project[] = [
     description:
       "A swipe-driven thrift discovery platform with scraping, image enrichment, MongoDB persistence, and personalized recommendations.",
     stack: ["Python", "Flask", "MongoDB", "Selenium", "Gemini"],
-    href: "https://github.com/trevordodge/sbhacks-project",
+    href: "https://github.com/trevordodge/Thrift-Finder",
     accent: "sky",
   },
   {

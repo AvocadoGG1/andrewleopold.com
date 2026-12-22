@@ -87,6 +87,7 @@ const tracks = await getPlaylistTracks();
     let advancing = false; // a new song is loading; ignore "ended" signals from the old one
     let playWhenReady = false;
     let errorResetTimer: number | undefined;
+    let discardPlayer: (() => void) | null = null;
 
     const render = () => {
       root.classList.toggle("is-playing", playing);
@@ -146,8 +147,8 @@ const tracks = await getPlaylistTracks();
       let abandoned = false;
       let controllerRequested = false;
 
-      const fail = () => {
-        if (settled) return;
+      // Throw away this player and its iframe; late events from it are ignored.
+      const discard = () => {
         settled = true;
         abandoned = true;
         window.clearTimeout(timeoutId);
@@ -160,6 +161,12 @@ const tracks = await getPlaylistTracks();
         if (!embed.isConnected) panel.prepend(embed);
         panel.hidden = true;
         setMinimized(false);
+        discardPlayer = null;
+      };
+
+      const fail = () => {
+        if (settled) return;
+        discard();
         label.textContent = "Spotify unavailable";
         status.textContent = "Spotify unavailable";
         toggle.setAttribute("aria-busy", "false");
@@ -171,6 +178,7 @@ const tracks = await getPlaylistTracks();
       };
 
       const timeoutId = window.setTimeout(fail, LOAD_TIMEOUT_MS);
+      discardPlayer = discard;
 
       const initController = (api: IFrameAPI) => {
         if (settled || controllerRequested) return;
@@ -192,8 +200,9 @@ const tracks = await getPlaylistTracks();
                   loading = false;
                   controller = c;
                   playWhenReady = true;
-                  status.textContent = "";
                 }
+                // Clear the message so the next "Loading next song" is announced again.
+                status.textContent = "";
                 if (playWhenReady) c.play();
                 playWhenReady = false;
                 next.hidden = false;
@@ -260,6 +269,18 @@ const tracks = await getPlaylistTracks();
     next.addEventListener("click", () => {
       status.textContent = "Loading next song";
       playTrack(index + 1);
+    });
+    // Without moveBefore(), a page change detaches the iframe, which reloads it and stops the
+    // music. Go back to the "Play music" state so the controls match and the next click works.
+    document.addEventListener("astro:after-swap", () => {
+      if ("moveBefore" in Element.prototype || !discardPlayer) return;
+      const wasPlaying = playing;
+      discardPlayer();
+      controller = null;
+      playing = hasStarted = advancing = playWhenReady = false;
+      next.hidden = true;
+      render();
+      status.textContent = wasPlaying ? "Music stopped" : "";
     });
     close.addEventListener("click", () => setMinimized(true));
     expand.addEventListener("click", () => setMinimized(false));
