@@ -40,7 +40,14 @@ const headingId = `field-comparison-${randomUUID().slice(0, 8)}`;
           )}
           <figure class="field-comparison__figure">
             <div class="field-comparison__label">{side.label}</div>
-            <Image src={side.image} alt={side.alt} loading="lazy" sizes="(max-width: 720px) 100vw, 480px" widths={[480, 960]} />
+            <Image
+              src={side.image}
+              alt={side.alt}
+              loading="lazy"
+              width={Math.min(side.image.width, 960)}
+              sizes="(max-width: 720px) 100vw, 480px"
+              widths={[480, 960].filter((w) => w <= side.image.width)}
+            />
             <figcaption>{side.caption}</figcaption>
           </figure>
         </>

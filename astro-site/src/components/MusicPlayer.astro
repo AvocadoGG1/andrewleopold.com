@@ -8,7 +8,7 @@ const tracks = await getPlaylistTracks();
 ---
 
 {tracks.length > 0 && (
-  <div class="music" data-music data-tracks={tracks.join(",")} transition:persist="music-player">
+  <aside class="music" aria-label="Music player" data-music data-tracks={tracks.join(",")} transition:persist="music-player">
     <div class="music__panel" id="music-panel" data-music-panel hidden>
       <div class="music__embed" data-music-embed></div>
       <button class="music__close" type="button" data-music-close aria-label="Minimize music player" title="Minimize (keeps playing)">–</button>
@@ -35,7 +35,7 @@ const tracks = await getPlaylistTracks();
       </button>
     </div>
     <span class="visually-hidden" role="status" aria-live="polite" data-music-status></span>
-  </div>
+  </aside>
 )}
 
 <script>
@@ -257,9 +257,18 @@ const tracks = await getPlaylistTracks();
       else if (hasStarted) controller.resume();
       else controller.play();
     });
-    next.addEventListener("click", () => playTrack(index + 1));
+    next.addEventListener("click", () => {
+      status.textContent = "Loading next song";
+      playTrack(index + 1);
+    });
     close.addEventListener("click", () => setMinimized(true));
     expand.addEventListener("click", () => setMinimized(false));
+    root.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !panel.hidden && !root.classList.contains("is-minimized")) {
+        event.preventDefault();
+        setMinimized(true);
+      }
+    });
   }
 </script>
 
@@ -385,6 +394,22 @@ const tracks = await getPlaylistTracks();
   .music__round:focus-visible {
     outline: 2px solid var(--ink-soft);
     outline-offset: 3px;
+  }
+
+  .music__round,
+  .music__close,
+  .music__toggle {
+    transition: background 160ms ease, color 160ms ease;
+  }
+
+  .music__round:hover,
+  .music__close:hover {
+    background: var(--lime);
+  }
+
+  .music__toggle:hover {
+    background: var(--coral);
+    color: var(--ink);
   }
 
   .music__icon {

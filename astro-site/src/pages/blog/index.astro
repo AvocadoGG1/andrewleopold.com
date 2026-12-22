@@ -21,7 +21,7 @@ const posts = await getPosts();
           <p>{post.data.description}</p>
         </div>
         <span class="writing-entry__media">
-          <Image src={post.data.cover} alt="" width={800} height={450} fit="cover" loading={index === 0 ? "eager" : "lazy"} />
+          <Image src={post.data.cover} alt="" width={800} height={450} fit="cover" loading={index === 0 ? "eager" : "lazy"} fetchpriority={index === 0 ? "high" : undefined} />
           <span class="writing-entry__arrow" aria-hidden="true">↗</span>
         </span>
       </a>

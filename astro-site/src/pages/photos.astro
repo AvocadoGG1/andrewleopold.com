@@ -176,11 +176,13 @@ const sections = await Promise.all(
       <h1>Photos<span aria-hidden="true">.</span></h1>
     </header>
     {sections.length ? (
-      sections.map(({ folder, info, photos }, sectionIndex) => (
-        <section class="event" id={folder || undefined}>
+      sections.map(({ folder, info, photos }, sectionIndex) => {
+        const headingId = info ? `${folder || `event-${sectionIndex}`}-heading` : undefined;
+        return (
+        <section class="event" id={folder || undefined} aria-labelledby={headingId}>
           {info && (
             <header class="event__heading">
-              <h2>{info.title}</h2>
+              <h2 id={headingId}>{info.title}</h2>
               <p class="event__meta">{[info.when, info.where].filter(Boolean).join(" · ")}</p>
               {info.blurb && <p class="event__blurb">{info.blurb}</p>}
             </header>
@@ -204,13 +206,15 @@ const sections = await Promise.all(
                     widths={[400, 640, 900].filter((width) => width <= image.width)}
                     sizes="(max-width: 575px) calc(100vw - 32px), (max-width: 847px) 48vw, 380px"
                     loading={sectionIndex === 0 && photoIndex < 2 ? "eager" : "lazy"}
+                    fetchpriority={sectionIndex === 0 && photoIndex === 0 ? "high" : undefined}
                   />
                 </button>
               </li>
             ))}
           </ul>
         </section>
-      ))
+        );
+      })
     ) : (
       <p class="photos__empty">No photos yet.</p>
     )}
@@ -894,6 +898,12 @@ const sections = await Promise.all(
     .lightbox[open],
     .lightbox[open]::backdrop {
       animation: none;
+    }
+  }
+
+  @media print {
+    .lightbox {
+      display: none !important;
     }
   }
 </style>
