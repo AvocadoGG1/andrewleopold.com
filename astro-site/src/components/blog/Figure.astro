@@ -11,15 +11,19 @@ interface Props {
 }
 
 const { src, alt, caption, cover = false } = Astro.props;
+const maxWidth = cover ? 1440 : 960;
+const widths = (cover ? [480, 960, 1440] : [480, 960]).filter((w) => w <= src.width);
 ---
 
 <figure class:list={["article__media", { "article__media--wide": cover }]}>
   <Image
     src={src}
     alt={alt}
+    width={Math.min(src.width, maxWidth)}
     loading={cover ? "eager" : "lazy"}
+    fetchpriority={cover ? "high" : undefined}
     sizes={cover ? "(max-width: 960px) 100vw, 900px" : "(max-width: 660px) 100vw, 620px"}
-    widths={[480, 960, 1440]}
+    widths={widths}
   />
   <figcaption>{caption}</figcaption>
 </figure>

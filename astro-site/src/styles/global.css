@@ -97,6 +97,7 @@ samp,
   padding: 0.85rem 1rem;
   border: 1px solid var(--ink);
   background: var(--lime);
+  font-family: var(--mono);
   font-size: 0.85rem;
   transform: translateY(-200%);
 }
@@ -111,6 +112,7 @@ main {
   flex: 1;
 }
 
+body:focus,
 main:focus {
   outline: none;
 }
@@ -779,6 +781,71 @@ h2 {
   font-size: clamp(1.8rem, 4vw, 3rem);
   font-weight: 400;
   line-height: 1.08;
+}
+
+.article__body h3 {
+  margin-top: 2.5rem;
+  margin-bottom: 0.85rem;
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: clamp(1.3rem, 2.5vw, 1.75rem);
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.article__body ul,
+.article__body ol {
+  margin: 0 0 1.5rem;
+  padding-left: 1.35rem;
+}
+
+.article__body li + li {
+  margin-top: 0.45rem;
+}
+
+.article__body blockquote {
+  margin: 2rem 0;
+  padding: 0.25rem 0 0.25rem 1.25rem;
+  border-left: 2px solid var(--coral-text);
+  color: var(--ink);
+  font-style: italic;
+}
+
+.article__body blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+.article__body hr {
+  margin: 3rem 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
+.article__body :not(pre) > code {
+  padding: 0.12em 0.35em;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--paper-bright);
+  color: var(--ink);
+  font-size: 0.88em;
+}
+
+.article__body pre {
+  margin: 2rem 0;
+  padding: 1.15rem 1.25rem;
+  overflow-x: auto;
+  border: 1px solid var(--ink);
+  background: var(--ink);
+  color: var(--paper-bright);
+  font-size: 0.88rem;
+  line-height: 1.6;
+}
+
+.article__body pre code {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
 }
 
 .site-footer {
