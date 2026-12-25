@@ -510,6 +510,102 @@ const pts = (list: [number, number][]) => list.map(([x, y]) => `${x},${y}`).join
       <path d="M556 290 a10 10 0 0 0 20 0 M566 300 v4" fill="none" stroke={ink} stroke-width="1.6" stroke-linecap="round" />
     </g>
   )}
+
+  {slug === "profnudge" && (
+    <g style={`font-family: ${mono}`}>
+      {/* End-of-term reminder email */}
+      <rect x="72" y="90" width="226" height="232" fill={ink} />
+      <rect x="64" y="82" width="226" height="232" fill={bright} stroke={ink} stroke-width="2.5" />
+      <rect x="64" y="82" width="226" height="32" fill={ink} />
+      <text x="78" y="103" font-size="11" fill={lime} letter-spacing="1">inbox · term ended</text>
+      <text x="80" y="140" font-size="12" fill={ink}>Still to review:</text>
+      {["Dr. Chen", "Dr. Rivera", "Dr. Okafor"].map((name, i) => (
+        <g>
+          <rect x="80" y={154 + i * 34} width="194" height="26" fill={i === 0 ? lime : paper} stroke={ink} stroke-width="1.5" />
+          <text x="90" y={171 + i * 34} font-size="11" fill={ink}>{name}</text>
+          <text x="264" y={171 + i * 34} text-anchor="end" font-size="11" fill={ink}>→</text>
+        </g>
+      ))}
+      <rect x="80" y="266" width="194" height="32" fill={ink} />
+      <text x="177" y="286" text-anchor="middle" font-size="11" fill={lime} letter-spacing="1">REVIEW NOW</text>
+
+      {/* Bell */}
+      <g class="prof-bell">
+        <circle cx="290" cy="82" r="32" fill={sky} stroke={ink} stroke-width="2.5" />
+        <path d="M272 92 C278 86 276 64 290 64 C304 64 302 86 308 92 Z" fill={bright} stroke={ink} stroke-width="2.5" stroke-linejoin="round" />
+        <path d="M285 97 a5 5 0 0 0 10 0 Z" fill={ink} />
+      </g>
+      <circle cx="313" cy="60" r="10" fill={coral} stroke={ink} stroke-width="2" />
+      <text x="313" y="64" text-anchor="middle" font-size="11" font-weight="500" fill={ink}>3</text>
+
+      {/* Review helper */}
+      <rect x="352" y="74" width="256" height="280" fill={ink} />
+      <rect x="344" y="66" width="256" height="280" fill={bright} stroke={ink} stroke-width="2.5" />
+      <text x="360" y="94" font-size="14" font-weight="500" fill={ink}>Review Dr. Chen</text>
+      <text x="360" y="118" font-size="9" fill={inkSoft} letter-spacing="1.2">QUALITY</text>
+      {[1, 2, 3, 4, 5].map((score, i) => (
+        <g class={score === 5 ? "prof-score" : undefined}>
+          <circle cx={374 + i * 36} cy="140" r="13" fill={score === 5 ? coral : bright} stroke={ink} stroke-width="1.8" />
+          <text x={374 + i * 36} y="144" text-anchor="middle" font-size="11" fill={ink}>{score}</text>
+        </g>
+      ))}
+      <text x="360" y="178" font-size="9" fill={inkSoft} letter-spacing="1.2">TAGS</text>
+      <g font-size="10" fill={ink}>
+        <rect x="360" y="186" width="106" height="24" fill={lime} stroke={ink} stroke-width="1.5" />
+        <text x="413" y="202" text-anchor="middle">Clear grading</text>
+        <rect x="474" y="186" width="60" height="24" fill={lime} stroke={ink} stroke-width="1.5" />
+        <text x="504" y="202" text-anchor="middle">Caring</text>
+      </g>
+      <text x="360" y="232" font-size="9" fill={inkSoft} letter-spacing="1.2">TO DO WELL,</text>
+      <rect x="360" y="240" width="224" height="30" fill={paper} stroke={ink} stroke-width="1.5" />
+      <text x="370" y="259" font-size="11" fill={ink}>start projects early</text>
+      <rect class="prof-caret" x="508" y="247" width="2" height="16" fill={ink} />
+      <rect x="360" y="290" width="224" height="36" fill={ink} />
+      <text x="472" y="312" text-anchor="middle" font-size="11" fill={lime} letter-spacing="1">FILL FORM ↓</text>
+    </g>
+  )}
+
+  {slug === "nc-lc-sync-tracker" && (
+    <g style={`font-family: ${mono}`}>
+      {/* Solved problems on both sites; sample totals satisfy 118 + 87 - 63 = 142 */}
+      <circle cx="154" cy="180" r="98" fill={coral} stroke={ink} stroke-width="2.5" />
+      <circle cx="264" cy="180" r="98" fill={sky} stroke={ink} stroke-width="2.5" />
+      <path class="nclc-overlap" d="M209 98.9 A98 98 0 0 1 209 261.1 A98 98 0 0 1 209 98.9 Z" fill={bright} stroke={ink} stroke-width="2.5" />
+      <g text-anchor="middle" fill={ink}>
+        <text x="108" y="176" font-size="10" letter-spacing="1">LEETCODE</text>
+        <text x="108" y="202" font-size="24" font-weight="500">118</text>
+        <text x="310" y="176" font-size="10" letter-spacing="1">NEETCODE</text>
+        <text x="310" y="202" font-size="24" font-weight="500">87</text>
+        <text x="209" y="176" font-size="10" letter-spacing="1">BOTH</text>
+        <text x="209" y="202" font-size="24" font-weight="500">63</text>
+      </g>
+      <rect x="99" y="306" width="220" height="36" fill={ink} />
+      <text x="209" y="328" text-anchor="middle" font-size="11" fill={lime}>118 + 87 − 63 = 142</text>
+
+      {/* Extension popup */}
+      <rect x="406" y="74" width="202" height="280" fill={ink} />
+      <rect x="398" y="66" width="202" height="280" fill={bright} stroke={ink} stroke-width="2.5" />
+      <rect x="398" y="66" width="202" height="32" fill={ink} />
+      <text x="412" y="87" font-size="11" fill={lime} letter-spacing="1">NC LC Sync</text>
+      <text x="414" y="122" font-size="9" fill={inkSoft} letter-spacing="1.2">UNIQUE SOLVED</text>
+      <text x="412" y="174" font-size="52" font-weight="650" fill={ink} style={`font-family: ${display}`} letter-spacing="-2">142</text>
+      <g font-size="10" fill={ink}>
+        {["Two Sum", "Valid Anagram", "3Sum"].map((name, i) => (
+          <g>
+            <rect class="nclc-match" style={`--i: ${i}`} x="414" y={192 + i * 28} width="16" height="16" fill={lime} stroke={ink} stroke-width="1.5" />
+            <path d={`M418 ${200 + i * 28} l3 3 l6 -7`} stroke={ink} stroke-width="1.8" fill="none" />
+            <text x="440" y={204 + i * 28}>{name}</text>
+          </g>
+        ))}
+      </g>
+      <rect x="414" y="288" width="170" height="38" fill={violet} stroke={ink} stroke-width="2" />
+      <g class="nclc-sync">
+        <path d="M430 307 a9 9 0 0 1 16 -5 M448 307 a9 9 0 0 1 -16 5" fill="none" stroke={ink} stroke-width="2" stroke-linecap="round" />
+        <path d="M447 296 v7 h-7 M431 318 v-7 h7" fill="none" stroke={ink} stroke-width="2" stroke-linejoin="round" />
+      </g>
+      <text x="462" y="311" font-size="11" fill={ink} letter-spacing="1">RUN SYNC</text>
+    </g>
+  )}
 </svg>
 
 <style>
@@ -674,6 +770,53 @@ const pts = (list: [number, number][]) => list.map(([x, y]) => `${x},${y}`).join
     transform-box: fill-box;
     transform-origin: center;
     animation: hero-ping 2.4s cubic-bezier(0.15, 0.7, 0.3, 1) infinite;
+  }
+
+  /* ProfNudge */
+  .prof-bell {
+    transform-origin: 290px 64px;
+    animation: hero-bell-ring 3.6s ease-in-out infinite;
+  }
+
+  .prof-score {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: hero-alert-pulse 3.6s ease-in-out infinite;
+  }
+
+  .prof-caret {
+    animation: hero-blink 1.2s ease-in-out infinite;
+  }
+
+  /* NC LC Sync Tracker */
+  .nclc-overlap {
+    animation: hero-overlap-fill 3.6s ease-in-out infinite;
+  }
+
+  .nclc-match {
+    animation: hero-soft-pulse 3.6s ease-in-out infinite;
+    animation-delay: calc(var(--i) * 0.4s);
+  }
+
+  .nclc-sync {
+    transform-origin: 439px 307px;
+    animation: hero-sync-spin 3.6s ease-in-out infinite;
+  }
+
+  @keyframes hero-bell-ring {
+    0%, 40%, 100% { transform: rotate(0deg); }
+    8%, 24% { transform: rotate(9deg); }
+    16%, 32% { transform: rotate(-9deg); }
+  }
+
+  @keyframes hero-overlap-fill {
+    0%, 100% { fill: var(--paper-bright, #fffdf7); }
+    50% { fill: var(--violet, #bca9ef); }
+  }
+
+  @keyframes hero-sync-spin {
+    0%, 20% { transform: rotate(0deg); }
+    60%, 100% { transform: rotate(360deg); }
   }
 
   @keyframes hero-blink {

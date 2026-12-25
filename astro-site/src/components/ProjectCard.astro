@@ -8,6 +8,7 @@ interface Props {
 }
 
 const { project, index } = Astro.props;
+const linkLabel = project.linkLabel ?? "Repository";
 ---
 
 <article class:list={["project-card", `project-card--${project.accent}`]}>
@@ -20,7 +21,7 @@ const { project, index } = Astro.props;
     <p class="project-card__eyebrow">{project.eyebrow}</p>
     <h3>
       <a class="project-card__link" href={project.href} target="_blank" rel="noreferrer">
-        {project.title}<span class="visually-hidden"> repository (opens in a new tab)</span>
+        {project.title}<span class="visually-hidden"> – {linkLabel} (opens in a new tab)</span>
       </a>
     </h3>
     <p class="project-card__description">{project.description}</p>
@@ -28,7 +29,7 @@ const { project, index } = Astro.props;
       <ul class="tag-row" aria-label={`${project.title} technologies`}>
         {project.stack.map((tag) => <li>{tag}</li>)}
       </ul>
-      <span class="project-card__cta" aria-hidden="true">Repository</span>
+      <span class="project-card__cta" aria-hidden="true">{linkLabel}</span>
     </div>
   </div>
 </article>
