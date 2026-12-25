@@ -57,7 +57,6 @@ export const projects: Project[] = [
     stack: ["TypeScript", "Python", "YOLO", "Convex", "Claude"],
     href: "https://github.com/nathanleung0/Parkii",
     accent: "sky",
-    featured: true,
   },
   {
     slug: "csub-procurement-assistant",
@@ -88,6 +87,7 @@ export const projects: Project[] = [
     stack: ["Python", "Flask", "MongoDB", "Selenium", "Gemini"],
     href: "https://github.com/trevordodge/Thrift-Finder",
     accent: "sky",
+    featured: true,
   },
   {
     slug: "inventoryiq",
