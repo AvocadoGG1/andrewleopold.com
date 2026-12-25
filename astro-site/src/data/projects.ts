@@ -5,10 +5,34 @@ export interface Project {
   description: string;
   stack: string[];
   href: string;
+  /** Where the card links to. Defaults to "Repository". */
+  linkLabel?: string;
   accent: "lime" | "coral" | "sky" | "violet";
 }
 
 export const projects: Project[] = [
+  {
+    slug: "profnudge",
+    title: "ProfNudge",
+    eyebrow: "Chrome extension",
+    description:
+      "Reminds students by email to review their professors when the term ends, then helps fill in the Rate My Professors form in about a minute. Review answers never leave the browser.",
+    stack: ["TypeScript", "WXT", "Supabase", "PostgreSQL", "Resend"],
+    href: "https://chromewebstore.google.com/detail/profnudge/iheikcnfpflpekidkiaimcioeoandgff",
+    linkLabel: "Chrome Web Store",
+    accent: "violet",
+  },
+  {
+    slug: "nc-lc-sync-tracker",
+    title: "NC LC Sync Tracker",
+    eyebrow: "Chrome extension",
+    description:
+      "Reads solved problems from LeetCode and NeetCode, matches the duplicates, and shows one real total, with difficulty counts, search, and CSV or JSON export.",
+    stack: ["JavaScript", "Chrome APIs", "GraphQL", "HTML", "CSS"],
+    href: "https://chromewebstore.google.com/detail/nc-lc-sync-tracker/pdedoigfpdcedlgikgllcnfdpaghdhjo",
+    linkLabel: "Chrome Web Store",
+    accent: "lime",
+  },
   {
     slug: "better-food-pantry",
     title: "Better Food Pantry",

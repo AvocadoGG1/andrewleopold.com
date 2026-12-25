@@ -31,4 +31,4 @@ Put photos in an event folder under `astro-site/src/assets/photos/`, named `yyyy
 
 ## Animations
 
-The hero logo (`astro-site/src/components/LogoMark.astro`) and the six project cards (`astro-site/src/components/ProjectHero.astro`) are hand-built inline SVGs animated with CSS, and automatically pause under `prefers-reduced-motion: reduce`. The round button beside the logo (`astro-site/src/components/MotionToggle.astro`) pauses and resumes them, and the choice is remembered between visits.
+The hero logo (`astro-site/src/components/LogoMark.astro`) and the project cards (`astro-site/src/components/ProjectHero.astro`) are hand-built inline SVGs animated with CSS, and automatically pause under `prefers-reduced-motion: reduce`. The round button beside the logo (`astro-site/src/components/MotionToggle.astro`) pauses and resumes them, and the choice is remembered between visits.
