@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import ExperienceStrip from "../components/ExperienceStrip.astro";
 import MotionToggle from "../components/MotionToggle.astro";
 import ProjectCard from "../components/ProjectCard.astro";
 import RiveLogo from "../components/RiveLogo.astro";
@@ -37,6 +38,8 @@ const person = {
       <MotionToggle />
     </div>
   </section>
+
+  <ExperienceStrip />
 
   <section class="section page-shell projects-section" id="selected-projects" aria-labelledby="selected-projects-heading">
     <div class="section-heading reveal-up">

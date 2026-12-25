@@ -1,0 +1,158 @@
+---
+import { Image } from "astro:assets";
+import arcsLogo from "../assets/logos/arcs.png";
+import laTechLogo from "../assets/logos/la-tech.png";
+import sbHacksLogo from "../assets/logos/sb-hacks.png";
+import wmLogo from "../assets/logos/wm.svg";
+
+// Homepage highlights. Keep the figures in step with src/data/resume.ts.
+const highlights = [
+  {
+    stat: "50%",
+    title: "Waste Management",
+    logo: wmLogo,
+    logoHeight: 32,
+    role: "Software Engineering Intern",
+    detail: "less time per waste assessment after FieldSync replaced paper records",
+  },
+  {
+    stat: "500+",
+    title: "NASA Partnered Research Center",
+    logo: arcsLogo,
+    logoHeight: 48,
+    logoAlt: "ARCS, Autonomy Research Center for STEAHM",
+    role: "Undergraduate Research Fellow",
+    detail: "apartment units in a recycling study, leading a team of five",
+  },
+  {
+    stat: "10s → 4s",
+    statLabel: "10 seconds to 4 seconds",
+    title: "LA-Tech.org",
+    logo: laTechLogo,
+    logoHeight: 46,
+    role: "Software Engineering Intern",
+    detail: "dashboard load time, cut by parallelizing API requests",
+  },
+  {
+    stat: "Winner",
+    title: "ThriftTinder",
+    logo: sbHacksLogo,
+    logoHeight: 56,
+    role: "Data Engineer, SB Hacks XII",
+    detail: "Best Use of MongoDB Atlas, among 12 competing projects",
+  },
+];
+---
+
+<section class="experience page-shell" id="experience" aria-labelledby="experience-heading">
+  <div class="experience__top">
+    <h2 class="eyebrow" id="experience-heading">Experience</h2>
+    <a class="text-link" href="/resume/">Full resume <span aria-hidden="true">→</span></a>
+  </div>
+  <ul class="experience__list">
+    {highlights.map(({ stat, statLabel, title, role, detail, logo, logoHeight, logoAlt = "" }) => (
+      <li>
+        <div class="experience__logo">
+          <Image
+            src={logo}
+            alt={logoAlt}
+            height={logoHeight}
+            width={Math.round((logoHeight * logo.width) / logo.height)}
+            densities={logo.format === "svg" ? undefined : [1, 2, 3]}
+          />
+        </div>
+        <h3>{title}</h3>
+        <p class="experience__role">{role}</p>
+        <p class="experience__stat">
+          {statLabel ? (
+            <><span aria-hidden="true">{stat}</span><span class="visually-hidden">{statLabel}</span></>
+          ) : stat}
+        </p>
+        <p class="experience__detail">{detail}</p>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .experience {
+    padding-block: clamp(1rem, 2vw, 1.5rem) clamp(1.5rem, 3vw, 2.5rem);
+  }
+
+  .experience__top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .experience__top .eyebrow {
+    margin: 0;
+    font-weight: 400;
+  }
+
+  .experience__list {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.75rem clamp(1.25rem, 2.5vw, 2rem);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Subgrid keeps the figures level when a title or role wraps. */
+  .experience__list li {
+    display: grid;
+    grid-row: span 5;
+    grid-template-rows: subgrid;
+    row-gap: 0;
+    padding-top: 1rem;
+    border-top: 1px solid var(--ink);
+  }
+
+  .experience__logo {
+    display: flex;
+    align-items: center;
+    height: 3.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .experience h3 {
+    margin: 0;
+    font-family: var(--sans);
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: normal;
+    line-height: 1.35;
+  }
+
+  .experience__role,
+  .experience__detail {
+    margin: 0;
+    color: var(--ink-soft);
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+
+  .experience__stat {
+    margin: 0.9rem 0 0.35rem;
+    font-family: var(--display);
+    font-size: clamp(1.9rem, 3vw, 2.5rem);
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 860px) {
+    .experience__list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 480px) {
+    .experience__list {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>
