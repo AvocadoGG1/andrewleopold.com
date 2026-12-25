@@ -1,13 +1,8 @@
-export const PROJECTS_REDIRECT_DESTINATION = "/#selected-projects";
-export const PROJECTS_REDIRECT_CANONICAL_URL = "https://andrewleopold.com/";
-export const PROJECTS_REDIRECT_TITLE = "Projects — Andrew Garcia Leopold";
+const DESTINATION = "/projects/";
 
-export function getProjectsCanonicalUrl(site?: URL | string): string {
-  return new URL("/", site ?? PROJECTS_REDIRECT_CANONICAL_URL).toString();
-}
-
+/** /projects.html is an old address; send it to the projects page. */
 export function buildProjectsRedirectHtml(site?: URL | string): string {
-  const canonicalUrl = getProjectsCanonicalUrl(site);
+  const canonicalUrl = new URL(DESTINATION, site ?? "https://andrewleopold.com/").toString();
 
   return [
     "<!doctype html>",
@@ -15,13 +10,13 @@ export function buildProjectsRedirectHtml(site?: URL | string): string {
     "  <head>",
     '    <meta charset="UTF-8" />',
     '    <meta name="robots" content="noindex" />',
-    `    <meta http-equiv="refresh" content="0;url=${PROJECTS_REDIRECT_DESTINATION}" />`,
+    `    <meta http-equiv="refresh" content="0;url=${DESTINATION}" />`,
     `    <link rel="canonical" href="${canonicalUrl}" />`,
-    `    <title>${PROJECTS_REDIRECT_TITLE}</title>`,
+    "    <title>Projects — Andrew Garcia Leopold</title>",
     "  </head>",
     "  <body>",
-    `    <p>Projects moved to the <a href="${PROJECTS_REDIRECT_DESTINATION}">home page</a>.</p>`,
-    `    <script>window.location.replace(${JSON.stringify(PROJECTS_REDIRECT_DESTINATION)});</script>`,
+    `    <p>This page moved to <a href="${DESTINATION}">Projects</a>.</p>`,
+    `    <script>window.location.replace(${JSON.stringify(DESTINATION)});</script>`,
     "  </body>",
     "</html>",
     "",

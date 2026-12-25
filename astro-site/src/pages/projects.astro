@@ -1,26 +1,21 @@
 ---
-import {
-  getProjectsCanonicalUrl,
-  PROJECTS_REDIRECT_DESTINATION,
-  PROJECTS_REDIRECT_TITLE,
-} from "../lib/projectsRedirect";
-
-const canonicalUrl = getProjectsCanonicalUrl(Astro.site);
+import BaseLayout from "../layouts/BaseLayout.astro";
+import ProjectCard from "../components/ProjectCard.astro";
+import { projects } from "../data/projects";
 ---
 
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="robots" content="noindex" />
-    <meta http-equiv="refresh" content={`0;url=${PROJECTS_REDIRECT_DESTINATION}`} />
-    <link rel="canonical" href={canonicalUrl} />
-    <title>{PROJECTS_REDIRECT_TITLE}</title>
-  </head>
-  <body>
-    <p>Projects moved to the <a href={PROJECTS_REDIRECT_DESTINATION}>home page</a>.</p>
-    <script is:inline define:vars={{ destination: PROJECTS_REDIRECT_DESTINATION }}>
-      window.location.replace(destination);
-    </script>
-  </body>
-</html>
+<BaseLayout
+  title="Projects — Andrew Garcia Leopold"
+  description="Projects by Andrew Garcia Leopold: Chrome extensions, hardware and web apps, computer vision, AI workflows, and forecasting tools."
+>
+  <section class="subpage-hero page-shell">
+    <h1>All the <em>projects.</em></h1>
+    <p>Chrome extensions, hackathon builds, and team projects across software, AI, and sustainability.</p>
+  </section>
+  <section class="page-shell projects-section" aria-labelledby="all-projects-heading">
+    <h2 class="visually-hidden" id="all-projects-heading">All projects</h2>
+    <div class="project-grid">
+      {projects.map((project, index) => <ProjectCard project={project} index={index} />)}
+    </div>
+  </section>
+</BaseLayout>

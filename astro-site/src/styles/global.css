@@ -467,6 +467,10 @@ h2 em {
   padding-block: clamp(1.5rem, 3vw, 2.75rem) clamp(2.5rem, 5vw, 4rem);
 }
 
+.projects-section__more {
+  margin: 2rem 0 0;
+}
+
 .section-heading {
   display: flex;
   align-items: end;
@@ -956,7 +960,7 @@ html[data-motion="paused"] :is(.rive-stage, .project-hero, .music) * {
   }
 
   .site-nav {
-    gap: 1.2rem;
+    gap: 0.5rem;
   }
 
   h1 {
@@ -978,6 +982,13 @@ html[data-motion="paused"] :is(.rive-stage, .project-hero, .music) * {
   .site-footer {
     align-items: start;
     gap: 1rem;
+  }
+}
+
+/* Keep all five nav links on one line on the narrowest phones. */
+@media (max-width: 350px) {
+  .site-nav a {
+    font-size: 0.7rem;
   }
 }
 

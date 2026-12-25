@@ -40,8 +40,8 @@ export default defineConfig({
   integrations: [
     mdx(),
     sitemap({
-      // /projects/ and /projects.html only redirect to the home page.
-      filter: (page) => !/\/projects(\.html|\/)?$/.test(new URL(page).pathname),
+      // /projects.html only redirects to /projects/.
+      filter: (page) => !/\/projects\.html\/?$/.test(new URL(page).pathname),
     }),
   ],
 });
