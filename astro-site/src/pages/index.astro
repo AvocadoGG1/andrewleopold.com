@@ -6,6 +6,8 @@ import ProjectCard from "../components/ProjectCard.astro";
 import RiveLogo from "../components/RiveLogo.astro";
 import { projects } from "../data/projects";
 
+const featuredProjects = projects.filter((project) => project.featured);
+
 const person = {
   "@context": "https://schema.org",
   "@type": "Person",
@@ -47,10 +49,11 @@ const person = {
         <p class="eyebrow">Selected work</p>
         <h2 id="selected-projects-heading">Ideas made <em>tangible.</em></h2>
       </div>
-      <p class="section-heading__aside">From published Chrome extensions and smart-scale food pantries to guarded AI workflows and forecasting tools.</p>
+      <p class="section-heading__aside">From published Chrome extensions and smart-scale food pantries to live street-parking vision.</p>
     </div>
     <div class="project-grid">
-      {projects.map((project, index) => <ProjectCard project={project} index={index} />)}
+      {featuredProjects.map((project, index) => <ProjectCard project={project} index={index} />)}
     </div>
+    <p class="projects-section__more"><a class="text-link" href="/projects/">All projects <span aria-hidden="true">→</span></a></p>
   </section>
 </BaseLayout>

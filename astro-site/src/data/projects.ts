@@ -8,6 +8,8 @@ export interface Project {
   /** Where the card links to. Defaults to "Repository". */
   linkLabel?: string;
   accent: "lime" | "coral" | "sky" | "violet";
+  /** Shown on the home page as well as /projects/. */
+  featured?: boolean;
 }
 
 export const projects: Project[] = [
@@ -21,6 +23,7 @@ export const projects: Project[] = [
     href: "https://chromewebstore.google.com/detail/profnudge/iheikcnfpflpekidkiaimcioeoandgff",
     linkLabel: "Chrome Web Store",
     accent: "violet",
+    featured: true,
   },
   {
     slug: "nc-lc-sync-tracker",
@@ -32,6 +35,7 @@ export const projects: Project[] = [
     href: "https://chromewebstore.google.com/detail/nc-lc-sync-tracker/pdedoigfpdcedlgikgllcnfdpaghdhjo",
     linkLabel: "Chrome Web Store",
     accent: "lime",
+    featured: true,
   },
   {
     slug: "better-food-pantry",
@@ -42,6 +46,7 @@ export const projects: Project[] = [
     stack: ["React", "Express", "Supabase", "ESP32", "C++"],
     href: "https://github.com/AvocadoGG1/sose-hackathon-2026",
     accent: "coral",
+    featured: true,
   },
   {
     slug: "parkii",
@@ -52,6 +57,7 @@ export const projects: Project[] = [
     stack: ["TypeScript", "Python", "YOLO", "Convex", "Claude"],
     href: "https://github.com/nathanleung0/Parkii",
     accent: "sky",
+    featured: true,
   },
   {
     slug: "csub-procurement-assistant",

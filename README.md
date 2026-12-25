@@ -29,6 +29,10 @@ The resume page (`/resume/`) shows the resume as text and links to the PDF. To r
 
 Put photos in an event folder under `astro-site/src/assets/photos/`, named `yyyy-mm-dd-event-slug/` (for example `2026-10-23-calhacks/`), with files like `01-palace-of-fine-arts.jpg`. Events show newest first; the filename (minus the number) becomes the image description. Add the event title, date, and place to the `EVENTS` list in `astro-site/src/pages/photos.astro`. Strip GPS metadata before adding phone photos or blog images.
 
+## Projects
+
+Projects live in `astro-site/src/data/projects.ts` and all appear on `/projects/`, in that order. Set `featured: true` to show one on the home page too.
+
 ## Animations
 
 The hero logo (`astro-site/src/components/LogoMark.astro`) and the project cards (`astro-site/src/components/ProjectHero.astro`) are hand-built inline SVGs animated with CSS, and automatically pause under `prefers-reduced-motion: reduce`. The round button beside the logo (`astro-site/src/components/MotionToggle.astro`) pauses and resumes them, and the choice is remembered between visits.
