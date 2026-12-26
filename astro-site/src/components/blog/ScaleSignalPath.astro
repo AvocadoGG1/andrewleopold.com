@@ -1,0 +1,42 @@
+---
+const steps = [
+  ["Load cell", "bends and shifts a tiny voltage"],
+  ["HX711", "turns the voltage into counts"],
+  ["ESP32", "sends settled weights over 5 g"],
+  ["Express API", "refuses negative grams"],
+  ["Supabase", "stores the reading"],
+  ["Donate Food page", "checks for a new one every 2 s"],
+];
+const links = ["4 thin wires", "counts", "grams, over Wi-Fi", "insert", "latest reading"];
+---
+
+<figure class="article__media path">
+  <svg viewBox="0 0 600 664" role="img" aria-labelledby="path-title path-desc">
+    <title id="path-title">Path of a weight from the scale to the website</title>
+    <desc id="path-desc">Load cell, HX711, ESP32, Express API, Supabase, then the Donate Food page. The break was in the four wires between the load cell and the HX711, the first link.</desc>
+    {steps.map(([name, job], i) => (
+      <g transform={`translate(0 ${i * 116})`}>
+        <rect class="box" x="1" y="1" width="598" height="70" />
+        <text class="name" x="20" y="43">{name}</text>
+        <text class="job" x="580" y="43" text-anchor="end">{job}</text>
+        {i < links.length && (
+          <g class={i === 0 ? "broken" : undefined}>
+            <path class="link" d="M60 72v42m-7-10 7 11 7-11" />
+            <text class="label" x="84" y="100">{links[i]}{i === 0 && ": the break was here"}</text>
+          </g>
+        )}
+      </g>
+    ))}
+  </svg>
+  <figcaption>The finished path. When the press test failed, only the first three boxes were built. The HX711 and ESP32 were working, but all they had to read was noise.</figcaption>
+</figure>
+
+<style>
+  svg { display: block; width: 100%; height: auto; }
+  text { fill: var(--ink-soft); font-family: var(--sans); font-size: 20px; }
+  .box { fill: var(--paper-bright); stroke: var(--ink); stroke-width: 1.5; }
+  .name { fill: var(--ink); font-size: 22px; font-weight: 700; }
+  .link { fill: none; stroke: var(--ink); stroke-width: 2; }
+  .broken .link { stroke: var(--coral-text); stroke-width: 4; stroke-dasharray: 7 6; }
+  .broken .label { fill: var(--coral-text); font-weight: 700; }
+</style>

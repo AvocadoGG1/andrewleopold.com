@@ -1,0 +1,53 @@
+---
+// Side views of the scale: how it was first assembled, and the corrected version. Drawn to the plate's real proportions.
+const builds = [
+  { title: "What I built", note: "Cable end bolted to the moving plate", y: 0, cableX: 1, tone: "wrong" },
+  { title: "What it should be", note: "Cable end bolted to the still plate", y: 330, cableX: 0, tone: "right" },
+];
+---
+
+<figure class="article__media ends">
+  <svg viewBox="0 0 600 640" role="img" aria-labelledby="ends-title ends-desc">
+    <title id="ends-title">Wrong and right ways to mount the load cell</title>
+    <desc id="ends-desc">Two side views. In the first, the end of the bar with the cable is bolted to the top plate, which moves. In the second, the bar is turned around so the cable end is bolted to the bottom plate, which stays still, and the other end carries the top plate.</desc>
+    {builds.map(({ title, note, y, cableX, tone }) => (
+      <g transform={`translate(0 ${y})`}>
+        <text class="title" x="0" y="24">{title}</text>
+        <text class="note" x="0" y="52">{note}</text>
+        <path class="load" d="M300 76v36m-9-11 9 13 9-13" />
+        <text class="note" x="318" y="98">food goes here</text>
+        <rect class="plate" x="75" y="122" width="450" height="18" />
+        <rect class="plate" x="348" y="140" width="72" height="15" />
+        <rect class="bar" x="180" y="155" width="240" height="39" />
+        <circle class="hole" cx="300" cy="174.5" r="11" />
+        <rect class="plate" x="180" y="194" width="72" height="15" />
+        <rect class="plate" x="75" y="209" width="450" height="18" />
+        <path class="bolt" d="M362 131v44M406 131v44M194 218v-44M238 218v-44" />
+        <path class={`cable ${tone}`} d={cableX ? "M420 174h28c44 0 24 88 72 88h50" : "M180 174h-28c-44 0-24 88-72 88h-50"} />
+        <text class={`tag ${tone}`} x={cableX ? 488 : 112} y="188" text-anchor={cableX ? "start" : "end"}>cable</text>
+        <text class="note" x="216" y="258" text-anchor="middle">fixed end</text>
+        <text class="note" x="384" y="258" text-anchor="middle">free end</text>
+      </g>
+    ))}
+    <path class="rule" d="M0 298h600" />
+  </svg>
+  <figcaption>The bar turns 180° flat on the table. The plates stay where they are, and the arrow printed on the bar still points down.</figcaption>
+</figure>
+
+<style>
+  svg { display: block; width: 100%; height: auto; }
+  text { fill: var(--ink); font-family: var(--sans); font-size: 20px; }
+  .title { font-size: 24px; font-weight: 700; }
+  .note { fill: var(--ink-soft); }
+  .tag { font-weight: 700; }
+  .plate { fill: var(--sky); stroke: var(--ink); stroke-width: 1.5; }
+  .bar { fill: var(--paper-bright); stroke: var(--ink); stroke-width: 2; }
+  .hole { fill: var(--paper); stroke: var(--ink); stroke-width: 1.5; }
+  .bolt { stroke: var(--ink); stroke-width: 5; }
+  .load { fill: none; stroke: var(--ink); stroke-width: 2.5; }
+  .cable { fill: none; stroke-width: 5; stroke-linecap: round; }
+  .cable.wrong { stroke: var(--coral-text); }
+  .cable.right { stroke: var(--ink-soft); }
+  .tag.wrong { fill: var(--coral-text); }
+  .rule { stroke: var(--line); }
+</style>

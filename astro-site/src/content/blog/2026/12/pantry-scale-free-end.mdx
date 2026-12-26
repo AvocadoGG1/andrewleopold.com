@@ -1,0 +1,111 @@
+---
+title: "What broke when we connected a scale to a live pantry inventory"
+heading: "What broke when we connected a scale to a"
+headingEmphasis: "live pantry inventory."
+description: "I bolted a load cell in backwards, then found out that wasn't why the scale read zero. Notes on a hackathon scale with two faults at once."
+lede: "I mounted the scale's load cell the wrong way around, mixing up its free end and its fixed end. I also hadn't connected its wires properly. The second mistake hid the first."
+topic: "hardware + web"
+date: 2026-12-24
+cover: ../../../../assets/blog/pantry-scale/load-cell-ends.png
+coverAlt: "Side view of the scale: a metal bar between two plates. The fixed end, with the cable, is bolted to the bottom plate. The free end is bolted to the top plate, which carries the food."
+coverCaption: "The scale from the side, assembled correctly. I had the bar turned the other way."
+---
+
+import LoadCellEnds from "../../../../components/blog/LoadCellEnds.astro";
+import ScaleSignalPath from "../../../../components/blog/ScaleSignalPath.astro";
+
+For the Society of Software Engineers Hackathon in October, six of us built
+[a food pantry site for CSUN](https://github.com/AvocadoGG1/sose-hackathon-2026). A donor puts food on a Wi-Fi scale,
+the weight appears on the Donate Food page, and submitting the donation adds it to stock. It ran on sample data and was
+never connected to the real pantry.
+
+I had the hardware: an ESP32, an HX711 amplifier, a 10 kg bar load cell, and two plates I 3D printed to hold the bar.
+
+## A hard press that did nothing
+
+The first time I had it all wired up, I put something on the plate. The reading didn't change. Then I pressed down hard
+with my hand:
+
+```text
+raw=-731  net=-159  (settled)
+raw=-865  net=-293  (settled)
+raw=-956  net=-384  (settled)
+raw=-749  net=-177  (settled)
+```
+
+`net` is the reading after subtracting the empty plate. Once the scale was calibrated, it came to about 200 counts per
+gram, so this whole wobble is worth 2 grams or less. I was leaning on it, and it saw a couple of paper clips.
+
+I redid the wires that night and got the same result.
+
+## Mixing up the ends
+
+At that point I was asking whether it mattered which end of the bar I pressed on. It does. A bar load cell is held still
+at one end and pushed down at the other. The bar bends very slightly, and strain gauges glued inside it turn the bend into
+a change in voltage. The still end is the **fixed end**. The end that takes the load is the **free end**.
+
+The next morning I noticed that the cable comes out of one end only. On this kind of bar, that is normally the fixed end,
+so the wires don't move every time something lands on the scale. I had bolted it to the top plate, the one that moves.
+
+<LoadCellEnds />
+
+The fix was to unbolt both plates, turn the bar around, and bolt it back together. The arrow printed on the bar hadn't
+helped me, because it shows which direction the load pushes, not which end is which.
+
+## The backwards bar wasn't why it read zero
+
+It would make a neat story if turning the bar around fixed the scale. It didn't, and it couldn't have.
+
+A backwards bar still bends. It bends the opposite way relative to its gauges, so a press should make the number go
+**down** by thousands instead of up. Mine didn't move in either direction, which meant the signal wasn't arriving at all.
+
+The load cell's four thin wires were the problem. At first I had pushed them into breadboard rows that didn't connect to
+the HX711. My second attempt didn't make contact either. So that same morning I soldered all four straight to the
+amplifier, held the cable end against the table, and pressed the other end with a finger. The reading jumped by 250,000 to
+470,000 counts.
+
+<ScaleSignalPath />
+
+With two faults, each one confuses the test for the other. While the wires were dead, no press could tell me which way
+the bar was facing.
+
+## What a backwards bar could have done to the inventory
+
+I fixed both faults before the scale ever talked to the server, so I never saw this happen. But the code shows how it
+would have gone. The firmware only sends a weight that has settled above 5 grams:
+
+```cpp
+settled = true;
+if (calFactor != 0 && grams > EMPTY_G) {
+  sendReading(grams);
+}
+```
+
+If I had calibrated the scale and then put the bar back in the wrong way around, every item would have weighed less than
+zero. None of them would pass that check. The API refuses negative weights too, but it would never have been asked. The
+donor would put down a can of beans and the page would just keep waiting, with no error anywhere.
+
+Calibrating with the bar already backwards hides the mistake instead. The calibration factor is counts divided by known
+grams, so it comes out negative, the two minus signs cancel, and the weights look right. The cable is still on the moving
+end, getting tugged by every donation.
+
+## The negative weight I did get
+
+I calibrated with 8 fluid ounces of water, about 237 grams, after zeroing the scale with the empty measuring cup on it.
+The water read 237 g. Then I took the cup off, and the empty scale said **-57 g**.
+
+Nothing was broken. I had told it that a plate with a cup on it was zero. The display now shows small negatives as 0, but
+at 20 grams or more below zero it also says "Empty? Tap to tare." Hiding a big negative would have made every later
+donation read light.
+
+The next day the scale sent its first real weight over Wi-Fi, 955.3 g, and it landed in the database. Minutes later the
+Donate Food page was picking up weights too.
+
+## What I'd do next time
+
+- **Test the bar before bolting it to anything.** Hold the cable end down, press the other end, and watch the raw counts.
+  Up by thousands is right. Down by thousands means it's backwards. No change means check the wires.
+- **Look at raw counts before grams.** Calibration can hide a wrong sign, and a display that rounds to zero can hide a
+  dead sensor.
+- **Label the part you can get wrong.** The bottom plate I designed has "FRONT" and "Load cell arrow DOWN" printed into it.
+  Neither one says which end the cable goes on. "CABLE END HERE" would have.
