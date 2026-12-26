@@ -3,7 +3,7 @@ title: "What broke when we connected a scale to a live pantry inventory"
 heading: "What broke when we connected a scale to a"
 headingEmphasis: "live pantry inventory."
 description: "I bolted a load cell in backwards, then found out that wasn't why the scale read zero. Notes on a hackathon scale with two faults at once."
-lede: "I mounted the scale's load cell the wrong way around, mixing up its free end and its fixed end. I also hadn't connected its wires properly. The second mistake hid the first."
+lede: "A load cell mounted backwards, four wires that weren't connected, and why the second fault hid the first."
 topic: "hardware + web"
 date: 2026-12-24
 cover: ../../../../assets/blog/pantry-scale/load-cell-ends.png
@@ -14,14 +14,21 @@ coverCaption: "The scale from the side, assembled correctly. I had the bar turne
 import LoadCellEnds from "../../../../components/blog/LoadCellEnds.astro";
 import ScaleSignalPath from "../../../../components/blog/ScaleSignalPath.astro";
 
-For the Society of Software Engineers Hackathon in October, six of us built
-[a food pantry site for CSUN](https://github.com/AvocadoGG1/sose-hackathon-2026). A donor puts food on a Wi-Fi scale,
-the weight appears on the Donate Food page, and submitting the donation adds it to stock. It ran on sample data and was
-never connected to the real pantry.
+In October, I pressed down hard on a scale I had just built, and the reading barely changed. I had made two mistakes. The
+load cell was mounted backwards, with its free end where its fixed end should have been, and its wires weren't connected
+to the amplifier. The wires were why it read zero. They also kept me from seeing that the bar was backwards.
+
+This post covers how I found both faults, and what a backwards load cell could have done to the inventory behind it.
+
+## How the scale fits in
+
+Six of us built [a food pantry site for CSUN](https://github.com/AvocadoGG1/sose-hackathon-2026) at the Society of
+Software Engineers Hackathon. A donor puts food on a Wi-Fi scale, the weight appears on the Donate Food page, and
+submitting the donation adds it to stock. It ran on sample data and was never connected to the real pantry.
 
 I had the hardware: an ESP32, an HX711 amplifier, a 10 kg bar load cell, and two plates I 3D printed to hold the bar.
 
-## A hard press that did nothing
+## The symptom: a hard press did nothing
 
 The first time I had it all wired up, I put something on the plate. The reading didn't change. Then I pressed down hard
 with my hand:
@@ -34,15 +41,13 @@ raw=-749  net=-177  (settled)
 ```
 
 `net` is the reading after subtracting the empty plate. Once the scale was calibrated, it came to about 200 counts per
-gram, so this whole wobble is worth 2 grams or less. I was leaning on it, and it saw a couple of paper clips.
+gram, so these readings are worth 2 grams or less. I redid the wires that night and got the same result.
 
-I redid the wires that night and got the same result.
+## Fault 1: I mixed up the free end and the fixed end
 
-## Mixing up the ends
-
-At that point I was asking whether it mattered which end of the bar I pressed on. It does. A bar load cell is held still
-at one end and pushed down at the other. The bar bends very slightly, and strain gauges glued inside it turn the bend into
-a change in voltage. The still end is the **fixed end**. The end that takes the load is the **free end**.
+A bar load cell is held still at one end and pushed down at the other. The bar bends very slightly, and strain gauges
+glued to it turn the bend into a change in voltage. The still end is the **fixed end**. The end that takes the load is the
+**free end**.
 
 The next morning I noticed that the cable comes out of one end only. On this kind of bar, that is normally the fixed end,
 so the wires don't move every time something lands on the scale. I had bolted it to the top plate, the one that moves.
@@ -52,27 +57,31 @@ so the wires don't move every time something lands on the scale. I had bolted it
 The fix was to unbolt both plates, turn the bar around, and bolt it back together. The arrow printed on the bar hadn't
 helped me, because it shows which direction the load pushes, not which end is which.
 
-## The backwards bar wasn't why it read zero
+## Fault 2: the wires weren't connected
 
-It would make a neat story if turning the bar around fixed the scale. It didn't, and it couldn't have.
+Turning the bar around couldn't have fixed the zero reading. A backwards bar still bends, just the opposite way relative
+to its gauges, so a press should make the number go **down** by thousands. Mine didn't move in either direction, which
+meant the signal wasn't arriving at all.
 
-A backwards bar still bends. It bends the opposite way relative to its gauges, so a press should make the number go
-**down** by thousands instead of up. Mine didn't move in either direction, which meant the signal wasn't arriving at all.
-
-The load cell's four thin wires were the problem. At first I had pushed them into breadboard rows that didn't connect to
-the HX711. My second attempt didn't make contact either. So that same morning I soldered all four straight to the
-amplifier, held the cable end against the table, and pressed the other end with a finger. The reading jumped by 250,000 to
-470,000 counts.
+I had pushed the load cell's four thin wires into breadboard rows that didn't connect to the HX711, and my second attempt
+didn't make contact either. That same morning I soldered all four straight to the amplifier, held the cable end against
+the table, and pressed the other end with a finger. The reading jumped by 250,000 to 470,000 counts.
 
 <ScaleSignalPath />
 
-With two faults, each one confuses the test for the other. While the wires were dead, no press could tell me which way
-the bar was facing.
+While the wires were dead, no press could tell me which way the bar was facing. Here is what a press
+looks like in each case:
+
+| Raw counts when you press | What it means |
+| --- | --- |
+| Up by thousands | Mounted and wired correctly |
+| Down by thousands | The bar is backwards, or a signal pair is swapped |
+| Almost no change | The signal isn't arriving, so check the wires |
 
 ## What a backwards bar could have done to the inventory
 
-I fixed both faults before the scale ever talked to the server, so I never saw this happen. But the code shows how it
-would have gone. The firmware only sends a weight that has settled above 5 grams:
+I fixed both faults before the scale ever talked to the server, so I never saw this happen. This is what the code would
+have done. The firmware only sends a weight that has settled above 5 grams:
 
 ```cpp
 settled = true;
@@ -82,8 +91,8 @@ if (calFactor != 0 && grams > EMPTY_G) {
 ```
 
 If I had calibrated the scale and then put the bar back in the wrong way around, every item would have weighed less than
-zero. None of them would pass that check. The API refuses negative weights too, but it would never have been asked. The
-donor would put down a can of beans and the page would just keep waiting, with no error anywhere.
+zero, and none would have passed that check. The donor would put down a can of beans and the page would keep waiting, with
+no error anywhere. The API refuses negative weights too, but no request would ever have reached it.
 
 Calibrating with the bar already backwards hides the mistake instead. The calibration factor is counts divided by known
 grams, so it comes out negative, the two minus signs cancel, and the weights look right. The cable is still on the moving
@@ -103,8 +112,8 @@ Donate Food page was picking up weights too.
 
 ## What I'd do next time
 
-- **Test the bar before bolting it to anything.** Hold the cable end down, press the other end, and watch the raw counts.
-  Up by thousands is right. Down by thousands means it's backwards. No change means check the wires.
+- **Test the bar before bolting it to anything.** Hold the cable end down, press the other end, and check the raw counts
+  against the table above.
 - **Look at raw counts before grams.** Calibration can hide a wrong sign, and a display that rounds to zero can hide a
   dead sensor.
 - **Label the part you can get wrong.** The bottom plate I designed has "FRONT" and "Load cell arrow DOWN" printed into it.
