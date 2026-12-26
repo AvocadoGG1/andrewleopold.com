@@ -21,7 +21,7 @@ Each post is one MDX file under `astro-site/src/content/blog/`, and its path bec
 
 Put blog images in `astro-site/src/assets/blog/` and render them with Astro's `<Image>` so they are resized and converted to WebP at build time. Strip GPS metadata before adding photos or blog images. Only files that must keep a fixed URL (favicon, resume PDF) belong in `astro-site/public/`.
 
-The resume page (`/resume/`) shows the resume as text and links to the PDF. To replace the resume, put the new PDF in `astro-site/public/resume/`, update `resumePdf` in `astro-site/src/pages/resume/index.astro`, and update the text in `astro-site/src/data/resume.ts` to match.
+The resume page (`/resume/`) shows an image of the PDF page with a download button, plus the same text for screen readers. To replace the resume, put the new PDF in `astro-site/public/resume/`, update `resumePdf` in `astro-site/src/pages/resume/index.astro`, re-export the page image (`gswin64c -dBATCH -dNOPAUSE -sDEVICE=png16m -r250 -dTextAlphaBits=4 -dGraphicsAlphaBits=4 -sOutputFile=astro-site/src/assets/resume/resume-page.png <the PDF>`), and update the text in `astro-site/src/data/resume.ts` to match.
 
 `/cv/` redirects to `/resume/`, and the PDF in `astro-site/public/cv/` is kept only so old direct links still work.
 

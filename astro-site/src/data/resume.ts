@@ -10,7 +10,7 @@ export interface ResumeSection {
   entries: ResumeEntry[];
 }
 
-// The text shown on /resume/. Keep it in step with the PDF in public/resume/.
+// The text version of /resume/ for screen readers and search engines. Keep it in step with the PDF in public/resume/.
 export const education = {
   school: "California State University, Northridge",
   dates: "Expected May 2028",
