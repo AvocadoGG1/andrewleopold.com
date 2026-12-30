@@ -1,8 +1,7 @@
 ---
-import { Image } from "astro:assets";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { education, sections, skills } from "../../data/resume";
-import resumePage from "../../assets/resume/resume-page.png";
+import resumePage from "../../assets/resume/resume-page.png?lossless-webp";
 
 // When the resume changes, update this path, the page image, and the text in src/data/resume.ts (see README).
 const resumePdf = "/resume/ResumeMidNov2026.pdf";
@@ -19,7 +18,15 @@ const resumePdf = "/resume/ResumeMidNov2026.pdf";
   </section>
   <div class="page-shell">
     <div class="resume-page">
-      <Image src={resumePage} alt="" widths={[640, 960, 1440, 2125]} sizes="(max-width: 1000px) 94vw, 940px" quality={90} loading="eager" />
+      <img
+        src={resumePage.src}
+        alt=""
+        width={resumePage.width}
+        height={resumePage.height}
+        loading="eager"
+        fetchpriority="high"
+        decoding="async"
+      />
       {/* Clickable areas over the contact links printed on the page. */}
       <a href="mailto:andrewleopold1@gmail.com" aria-label="Email Andrew" style="left: 23.6%; width: 19.1%"></a>
       <a href="https://linkedin.com/in/andrew-garcia-leopold" aria-label="LinkedIn" style="left: 44.2%; width: 25.8%"></a>

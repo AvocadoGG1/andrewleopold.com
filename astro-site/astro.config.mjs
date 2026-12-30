@@ -1,6 +1,73 @@
+import { createHash } from "node:crypto";
+import { mkdir, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import mdx from "@astrojs/mdx";
 import { defineConfig, fontProviders } from "astro/config";
 import sitemap from "@astrojs/sitemap";
+import sharp from "sharp";
+
+/**
+ * Encodes `*.png?lossless-webp` imports as bit-for-bit lossless native-resolution WebP.
+ * Sharp document raster images (like the resume) compress ~3.8x smaller than lossy WebP
+ * at full resolution without introducing compression ringing around text.
+ */
+function losslessWebpIntegration() {
+  const assets = new Map();
+  const cache = new Map();
+
+  return {
+    name: "lossless-webp",
+    hooks: {
+      "astro:config:setup"({ updateConfig }) {
+        updateConfig({
+          vite: {
+            plugins: [
+              {
+                name: "vite-lossless-webp",
+                enforce: "pre",
+                configureServer(server) {
+                  server.middlewares.use((req, res, next) => {
+                    const pathname = req.url?.split("?")[0];
+                    const buf = pathname && assets.get(pathname);
+                    if (!buf) return next();
+                    res.setHeader("Content-Type", "image/webp");
+                    res.end(buf);
+                  });
+                },
+                async load(id) {
+                  if (!id.endsWith("?lossless-webp")) return null;
+                  const filePath = id.slice(0, -"?lossless-webp".length);
+                  let entry = cache.get(filePath);
+                  if (!entry) {
+                    const image = sharp(filePath);
+                    const { width, height } = await image.metadata();
+                    const buf = await image.webp({ lossless: true, effort: 6 }).toBuffer();
+                    const hash = createHash("sha256").update(buf).digest("hex").slice(0, 8);
+                    const stem = path.basename(filePath, path.extname(filePath));
+                    const url = `/_astro/${stem}.${hash}.webp`;
+                    assets.set(url, buf);
+                    entry = { src: url, width, height };
+                    cache.set(filePath, entry);
+                  }
+                  return `export default ${JSON.stringify(entry)};`;
+                },
+              },
+            ],
+          },
+        });
+      },
+      async "astro:build:done"({ dir }) {
+        const outDir = fileURLToPath(dir);
+        for (const [url, buf] of assets) {
+          const outPath = path.join(outDir, url.replace(/^\//, ""));
+          await mkdir(path.dirname(outPath), { recursive: true });
+          await writeFile(outPath, buf);
+        }
+      },
+    },
+  };
+}
 
 export default defineConfig({
   site: "https://andrewleopold.com",
@@ -38,6 +105,7 @@ export default defineConfig({
     },
   ],
   integrations: [
+    losslessWebpIntegration(),
     mdx(),
     sitemap({
       // /projects.html only redirects to /projects/.
