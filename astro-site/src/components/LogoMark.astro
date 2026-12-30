@@ -1,6 +1,10 @@
 ---
+import { getImage } from "astro:assets";
+import homeImage from "../assets/homeImage.png";
+
 // Icons orbiting the logo: tools on the inner ring, themes on the outer ring.
 // Brand assets are served locally from public/images/orbit.
+const heroLogo = await getImage({ src: homeImage, width: 256, format: "webp", quality: 85 });
 const inner = [
   { id: "python", label: "Python", angle: 0 },
   { id: "react", label: "React", angle: 90 },
@@ -80,7 +84,7 @@ const at = (r: number, angle: number) => {
   <circle class="logo-core" cx="120" cy="120" r="34" aria-hidden="true" />
   <image
     class="logo-image"
-    href="/images/homeImage.png"
+    href={heroLogo.src}
     x="82"
     y="76"
     width="76"

@@ -1,8 +1,9 @@
 ---
 import "../styles/global.css";
 import type { ImageMetadata } from "astro";
-import { Font, getImage } from "astro:assets";
+import { Font, getImage, Image } from "astro:assets";
 import { ClientRouter } from "astro:transitions";
+import homeImage from "../assets/homeImage.png";
 import MusicPlayer from "../components/MusicPlayer.astro";
 
 interface Props {
@@ -102,7 +103,7 @@ const navItems = [
     <header class="site-header">
       <a class="wordmark" href="/" aria-label="Andrew Garcia Leopold home">
         <span class="wordmark-mark">
-          <img class="wordmark-logo" src="/images/homeImage.png" alt="" width="518" height="600" />
+          <Image class="wordmark-logo" src={homeImage} alt="" width={42} height={49} densities={[1, 2, 3]} quality={85} loading="eager" />
         </span>
         <span class="wordmark-name">Andrew Garcia Leopold</span>
       </a>
