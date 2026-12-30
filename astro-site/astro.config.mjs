@@ -102,7 +102,8 @@ export default defineConfig({
       name: "Source Serif 4",
       cssVariable: "--font-display",
       provider: fontProviders.google(),
-      weights: ["400 650"],
+      // Headings across the site use weight 500; static 500 cuts Source Serif 4 from ~100KB to ~42KB.
+      weights: [500],
       styles: ["normal", "italic"],
       subsets: ["latin"],
       fallbacks: ["Georgia", "serif"],
