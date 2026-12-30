@@ -72,6 +72,10 @@ function losslessWebpIntegration() {
 export default defineConfig({
   site: "https://andrewleopold.com",
   output: "static",
+  build: {
+    // Eliminate 1-2 render-blocking stylesheet round-trips on every page (~5-7KB gzipped total).
+    inlineStylesheets: "always",
+  },
   // The resume used to live at /cv/; keep old links working.
   redirects: { "/cv": "/resume/" },
   // Downloaded from Google at build time and served from this site.
@@ -91,7 +95,7 @@ export default defineConfig({
       provider: fontProviders.google(),
       weights: [400, 500],
       styles: ["normal"],
-      subsets: ["latin", "latin-ext"],
+      subsets: ["latin"],
       fallbacks: ["Courier New", "monospace"],
     },
     {
@@ -100,7 +104,7 @@ export default defineConfig({
       provider: fontProviders.google(),
       weights: ["400 650"],
       styles: ["normal", "italic"],
-      subsets: ["latin", "latin-ext"],
+      subsets: ["latin"],
       fallbacks: ["Georgia", "serif"],
     },
   ],
