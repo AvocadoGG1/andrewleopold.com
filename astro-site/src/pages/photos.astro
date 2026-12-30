@@ -584,6 +584,11 @@ const sections = await Promise.all(
     border-bottom: 1px solid var(--line);
   }
 
+  .event:not(:first-of-type) {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 900px;
+  }
+
   .event:last-child {
     border-bottom: 0;
   }
