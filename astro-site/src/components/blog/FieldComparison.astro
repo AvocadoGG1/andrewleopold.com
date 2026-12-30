@@ -45,8 +45,9 @@ const headingId = `field-comparison-${randomUUID().slice(0, 8)}`;
               alt={side.alt}
               loading="lazy"
               width={Math.min(side.image.width, 960)}
-              sizes="(max-width: 720px) 100vw, 480px"
-              widths={[480, 960].filter((w) => w <= side.image.width)}
+              quality={75}
+              sizes="(max-width: 720px) calc(100vw - 72px), 380px"
+              widths={[480, 720, 960].filter((w) => w <= side.image.width)}
             />
             <figcaption>{side.caption}</figcaption>
           </figure>

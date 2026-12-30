@@ -156,6 +156,7 @@ const sections = await Promise.all(
             src: image,
             width: Math.min(image.width, 1600),
             format: "webp",
+            quality: 75,
           });
           return {
             image,
@@ -202,10 +203,11 @@ const sections = await Promise.all(
                   <Image
                     src={image}
                     alt=""
-                    width={Math.min(image.width, 900)}
-                    widths={[400, 640, 900].filter((width) => width <= image.width)}
+                    width={Math.min(image.width, 760)}
+                    widths={[380, 760].filter((width) => width <= image.width)}
                     sizes="(max-width: 575px) calc(100vw - 32px), (max-width: 847px) 48vw, 380px"
-                    loading={sectionIndex === 0 && photoIndex < 2 ? "eager" : "lazy"}
+                    quality={75}
+                    loading={sectionIndex === 0 && photoIndex === 0 ? "eager" : "lazy"}
                     fetchpriority={sectionIndex === 0 && photoIndex === 0 ? "high" : undefined}
                   />
                 </button>
